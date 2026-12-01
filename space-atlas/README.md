@@ -91,9 +91,30 @@ App tự co giãn theo mọi màn hình, nằm ngang hay dọc, không cần cà
 
 Mã nguồn: `src/utils/useLayout.ts` (nhận diện kiểu màn hình), `src/index.css` (cỡ gốc), `IPadHUD.tsx`, `src/games/*`.
 
+## 🏠 Trang nhà 4 cửa, gọn và nhẹ (bản 8)
+
+Bé mở app sẽ vào **trang nhà** với 4 cửa lớn, không còn rơi thẳng vào cảnh 3D:
+
+| Cửa | Bên trong |
+|---|---|
+| 🚀 **SPACE** (cửa to nhất) | Hệ Mặt Trời 3D. Thanh khám phá chỉ còn: TIME, **VS**, MY AGE, MY PLANET, BEDTIME, PASSPORT. Khi xem một hành tinh: LAND, (MOON), **WHY?**, **VS**, MY ROOM, PASSPORT. Nút 🏠 HOME ở thanh hành tinh. |
+| ✨ **STARS** | Star pictures, Sky view (đã gộp "Tonight's sky"), Sun family, Shooting stars, Star stories. |
+| 🎮 **PLAY** | 4 thẻ: Cosmo's mission, Rocket lab, **Splash's ocean** (cá heo + lặn biển), **Planet games** (5 trò: kéo về nhà, đoán, xếp hàng, ghép ảnh, lật thẻ). |
+| 🧑‍🚀 **ME** | Me in space, Captain Star, hình dán, trạm vũ trụ, Robot shop. |
+
+Mỗi màn hình tối đa 6 lựa chọn. Mọi menu dùng chung một kiểu thẻ (`games/CardGrid.tsx`). BACK luôn lùi một bước: trò chơi → nhóm → cửa → trang nhà.
+
+**Mới cho Hệ Mặt Trời:**
+- **❓ WHY?**: Cosmo trả lời câu hỏi "vì sao" của bé về Mặt Trời, 8 hành tinh và Mặt Trăng, mỗi nơi 2 câu, ví dụ "Why is Mars red?", "Could Saturn float?". Mọi câu đều có giọng thu sẵn và phụ đề tiếng Việt.
+- **⚔️ VS**: đặt hai hành tinh cạnh nhau. Hai quả cầu vẽ đúng tỉ lệ thật, kèm 4 thanh so sánh: to hơn, nóng hơn, xa Mặt Trời hơn, nhiều mặt trăng hơn. Chạm vào một dòng để nghe ai thắng ("JUPITER! Bigger!").
+
+**Nhẹ hơn:**
+- 3D chỉ được tạo khi bé vào SPACE, và được giải phóng hoàn toàn khi bé về trang nhà. Trang nhà, các trò chơi và phần sao không dùng 3D, nên iPad mát hơn.
+- Hình hành tinh 2D trong trò chơi dùng ảnh 1024 px thay vì 2048 px, tốn ít bộ nhớ hơn 4 lần.
+
 ## ✨ Star sky + chuẩn bị lên store (bản 7)
 
-Mở từ thẻ **Star sky** trong PLAY, hoặc nút **✨ STARS** khi đang xem Hệ Mặt Trời.
+Mở từ cửa **✨ STARS** ở trang nhà.
 
 - **🐬 Star pictures** (nối sao): 8 chòm sao thật – Cá Heo, Nam Thập Tự, Tiên Hậu, Thiên Nga, Bắc Đẩu, Sư Tử, Thợ Săn (Orion), Bọ Cạp. Ngôi sao cần chạm sẽ sáng nhấp nháy, mỗi sao được đếm to "One! Two! Three!…". Nối xong, nét vẽ chuyển màu vàng và **con vật hiện ra, chuyển động**. Vùng chạm rộng: sao nào gần ngón tay nhất sẽ nhận, sao đang sáng được ưu tiên. Chạm nhầm không bị trừ điểm. Mỗi chòm sao xong được +2 ⭐ và lưu lại.
 - **🔭 Sky view**: bầu trời thật trên Hà Nội / Đà Nẵng / TP.HCM, lúc này hoặc 8 giờ tối, 5 giờ sáng. Có khoảng 1.600 ngôi sao thật (vệ tinh Hipparcos), dải Ngân Hà, các chòm sao (chòm bé đã nối có màu vàng kèm hình con vật), sao sáng có tên (Bắc Cực, Thiên Lang, Chức Nữ – Ngưu Lang, Tua Rua…), hành tinh, Mặt Trăng đúng pha. **🛣️ Planet road** là đường hoàng đạo, nơi các hành tinh cùng đi. Bấm **📱 MOVE THE iPAD** rồi giơ iPad lên trời: hình xoay theo cảm biến và la bàn (cần bấm Cho phép). Có thể kéo bằng tay, bấm N/E/S/W hoặc ➕➖. Chạm vào một thiên thể để nghe tên.

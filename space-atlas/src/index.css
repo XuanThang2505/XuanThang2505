@@ -297,6 +297,7 @@ button {
   .animate-burst { animation: burst 1.1s ease-out forwards; }
 
   @keyframes orbit { to { transform: rotate(360deg); } }
+  .animate-spin-slow { animation: orbit 20s linear infinite; will-change: transform; }
   .animate-orbit { animation: orbit var(--period) linear infinite; transform-box: view-box; transform-origin: 0 0; }
   @keyframes thread-flow { to { stroke-dashoffset: -40; } }
   .animate-thread { stroke-dasharray: 6 14; animation: thread-flow 1.4s linear infinite; }

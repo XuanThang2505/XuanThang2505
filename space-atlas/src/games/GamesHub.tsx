@@ -8,11 +8,11 @@
  * Kid rules everywhere: no losing, no timer, everything is spoken, a wrong tap just
  * says "Try again!" and (after two misses) the right answer starts to glow.
  */
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { CONSTELLATIONS, skyStore } from '../data/skyData'
-const SkyHub = lazy(() => import('../sky/SkyHub'))
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { HOME_LINES } from '../data/homeData'
+import { CardGrid, Pic, type CardItem } from './CardGrid'
 import { GAME_LINES, PLANET_MAP, PLANET_ORDER, PUZZLE_LINES, QUIZ, type PlanetId } from '../data/planetsData'
-import { playBoing, playPop, playSparkle } from '../utils/soundEffects'
+import { playBoing, playSparkle } from '../utils/soundEffects'
 import { speak, stopSpeaking } from '../utils/speech'
 import { useLayout } from '../utils/useLayout'
 import { PlanetBall2D } from './PlanetBall2D'
@@ -23,13 +23,13 @@ import { NewStickerPopup, StickerBook, stickersUnlocked } from './StickerBook'
 import { StoryMode } from '../story/StoryMode'
 import { Station } from '../story/Station'
 import { ShootingWish } from '../story/ShootingWish'
-import { isGeminids, loadRocket, loadStory } from '../data/storyData'
+import { loadRocket, loadStory } from '../data/storyData'
 import { RocketLab } from '../story/RocketLab'
 import { DeepSea } from '../story/DeepSea'
 import { HeroHQ } from '../hero/HeroHQ'
 import { MeScreen } from '../me/MeScreen'
 import { MeAstronaut } from '../me/MeAstronaut'
-import { CaptainStar, StarShield } from '../hero/CaptainStar'
+import { CaptainStar } from '../hero/CaptainStar'
 import { loadHero } from '../data/heroData'
 import { RobotWorkshop } from '../story/RobotWorkshop'
 import { DolphinGame } from '../story/DolphinGame'
@@ -38,146 +38,60 @@ import { Cosmo, Splash } from '../story/Cosmo'
 import { Done, QuestionButton, Screen, shuffle, TopBar, wait } from './ui'
 
 import type { Say } from './ui'
-type Game = 'menu' | 'home' | 'quiz' | 'order' | 'jigsaw' | 'memory' | 'stickers' | 'story' | 'station' | 'wish' | 'rocket' | 'dolphin' | 'sea' | 'workshop' | 'hero' | 'me' | 'sky'
+type Game = 'menu' | 'ocean' | 'planets' | 'home' | 'quiz' | 'order' | 'jigsaw' | 'memory' | 'stickers' | 'story' | 'station' | 'wish' | 'rocket' | 'dolphin' | 'sea' | 'workshop' | 'hero' | 'me' | 'sky'
 /** Games with their own big celebrations: a new-sticker popup waits until the child is back in the menu. */
 const CALM: Game[] = ['story', 'station', 'wish', 'rocket', 'dolphin', 'sea', 'workshop', 'hero', 'me', 'sky']
 
 import { loadStars, saveStars } from './stars'
 export { loadStars, saveStars }
 
-// ---------------------------------------------------------------- menu
-function Menu({ stars, onPick, onClose, onSay }: { stars: number; onPick: (g: Game) => void; onClose: () => void; onSay: Say }) {
+// ---------------------------------------------------------------- menus
+/** PLAY and ME, and the two small groups inside PLAY. At most 5 big cards per screen. */
+type MenuId = 'play' | 'me' | 'ocean' | 'planets'
+function Menu({ id, stars, onPick, onClose, onSay }: { id: MenuId; stars: number; onPick: (g: Game) => void; onClose: () => void; onSay: Say }) {
   const L = useLayout()
   const c0 = L.compact
+  const line = id === 'me' ? HOME_LINES.me : id === 'ocean' ? HOME_LINES.ocean : id === 'planets' ? HOME_LINES.planets : HOME_LINES.play
   useEffect(() => {
-    const t = setTimeout(() => onSay(GAME_LINES.letsPlay.en, GAME_LINES.letsPlay.vi), 400)
+    const t = setTimeout(() => onSay(line.en, line.vi), 400)
     return () => clearTimeout(t)
-  }, [onSay])
+  }, [onSay, line])
+  const art = (n: number) => (c0 ? n * 0.55 : n)
   const story = loadStory()
-  const featured: { g: Game; art: React.ReactNode; en: string; vi: string; tag: string; cls: string }[] = [
-    { g: 'sky', art: <span className={`animate-float ${c0 ? 'text-5xl' : 'text-7xl'}`}>🌌</span>, en: 'Star sky', vi: `Nối sao, ngắm trời · ${skyStore.get().length}/${CONSTELLATIONS.length} ⭐`, tag: 'NEW', cls: 'from-indigo-400 via-blue-800 to-slate-950' },
-    { g: 'me', art: <MeAstronaut size={c0 ? 74 : 120} float={false} />, en: 'Me in space', vi: 'Con là phi hành gia!', tag: 'ME', cls: 'from-slate-300 via-sky-600 to-indigo-800' },
-    {
-      g: 'story',
-      art: <Cosmo size={c0 ? 56 : 80} />,
-      en: "Cosmo's mission",
-      vi: story.finished ? 'Đã xong! Chơi lại nhé' : `Tìm pha lê · ${story.done}/8 💎`,
-      tag: 'STORY',
-      cls: 'from-sky-400 via-blue-600 to-indigo-800',
-    },
-    { g: 'rocket', art: <RocketArt design={loadRocket()} size={c0 ? 84 : 120} flame={0.6} />, en: 'Rocket lab', vi: 'Làm tên lửa và phóng!', tag: 'NEW', cls: 'from-cyan-400 via-sky-600 to-blue-900' },
-    { g: 'dolphin', art: <Splash size={c0 ? 80 : 120} />, en: "Splash's ocean", vi: '3 cấp độ: bắt, nghe, đếm', tag: '3 LEVELS', cls: 'from-teal-300 via-cyan-600 to-blue-800' },
-    { g: 'sea', art: <span className={c0 ? 'text-5xl' : 'text-7xl'}>🤿</span>, en: 'Deep sea dive', vi: 'Lặn tìm 14 con vật biển', tag: 'EXPLORE', cls: 'from-blue-400 via-indigo-700 to-slate-900' },
-  ]
-  const cards: { g: Game; icon: string; en: string; vi: string; age: string; cls: string }[] = [
-    { g: 'workshop', icon: '🔧', en: 'Robot shop', vi: 'Trang trí Cosmo', age: 'NEW', cls: 'from-cyan-500 to-indigo-700' },
-    { g: 'station', icon: '🛰️', en: 'My station', vi: 'Trang trí trạm', age: '3+', cls: 'from-violet-500 to-slate-700' },
-    { g: 'wish', icon: '🌠', en: isGeminids() ? 'Geminids!' : 'Shooting stars', vi: isGeminids() ? 'Mưa sao băng' : 'Bắt sao băng', age: isGeminids() ? 'EVENT' : '3+', cls: 'from-yellow-400 to-rose-600' },
-    { g: 'home', icon: '🧩', en: 'Planets home', vi: 'Kéo về nhà', age: '3+', cls: 'from-fuchsia-500 to-indigo-600' },
-    { g: 'quiz', icon: '🎯', en: 'Which planet?', vi: 'Nghe và chọn', age: '4+', cls: 'from-amber-400 to-orange-600' },
-    { g: 'order', icon: '🔢', en: 'Line up!', vi: 'Xếp thứ tự', age: '4+', cls: 'from-emerald-400 to-teal-600' },
-    { g: 'jigsaw', icon: '🖼️', en: 'Jigsaw', vi: 'Ghép ảnh', age: '4+', cls: 'from-sky-400 to-blue-700' },
-    { g: 'memory', icon: '🃏', en: 'Memory', vi: 'Lật thẻ', age: '5+', cls: 'from-rose-400 to-pink-700' },
-  ]
+  const items: CardItem[] =
+    id === 'play'
+      ? [
+          { id: 'story', art: <Cosmo size={art(110)} />, en: "Cosmo's mission", vi: story.finished ? 'Đã xong! Chơi lại nhé' : `Tìm pha lê · ${story.done}/8 💎`, tag: 'STORY', cls: 'from-sky-400 via-blue-600 to-indigo-900' },
+          { id: 'rocket', art: <RocketArt design={loadRocket()} size={art(130)} flame={0.6} />, en: 'Rocket lab', vi: 'Làm tên lửa và phóng!', cls: 'from-cyan-400 via-sky-600 to-blue-900' },
+          { id: 'ocean', art: <Splash size={art(130)} />, en: "Splash's ocean", vi: 'Cá heo và lặn biển sâu', cls: 'from-teal-300 via-cyan-600 to-blue-900' },
+          { id: 'planets', art: <PlanetBall2D id="saturn" size={art(96)} />, en: 'Planet games', vi: 'Ghép, xếp, đoán, lật thẻ', tag: '5 GAMES', cls: 'from-fuchsia-500 via-violet-600 to-indigo-900' },
+        ]
+      : id === 'me'
+        ? [
+            { id: 'me', art: <MeAstronaut size={art(130)} float={false} />, en: 'Me in space', vi: 'Ảnh và bộ đồ của con', cls: 'from-slate-300 via-sky-600 to-indigo-900' },
+            { id: 'hero', art: <CaptainStar size={art(120)} cheer />, en: 'Captain Star', vi: `Siêu anh hùng · ${loadHero().done.length}/5 🎖️`, tag: 'HERO', cls: 'from-rose-500 via-blue-700 to-sky-600' },
+            { id: 'stickers', art: <Pic e="🌟" />, en: 'My stickers', vi: `${stickersUnlocked(stars)}/12 hình dán`, cls: 'from-amber-300 via-orange-500 to-rose-700' },
+            { id: 'station', art: <Pic e="🛰️" />, en: 'My station', vi: 'Trang trí trạm vũ trụ', cls: 'from-violet-500 via-indigo-700 to-slate-900' },
+            { id: 'workshop', art: <Pic e="🔧" />, en: 'Robot shop', vi: 'Trang trí Cosmo', cls: 'from-cyan-500 via-teal-700 to-slate-900' },
+          ]
+        : id === 'ocean'
+          ? [
+              { id: 'dolphin', art: <Splash size={art(140)} />, en: 'Dolphin games', vi: '3 cấp độ: bắt, nghe, đếm', tag: '3 LEVELS', cls: 'from-teal-300 via-cyan-600 to-blue-800' },
+              { id: 'sea', art: <Pic e="🤿" />, en: 'Deep sea dive', vi: 'Lặn tìm 14 con vật biển', cls: 'from-blue-400 via-indigo-700 to-slate-900' },
+            ]
+          : [
+              { id: 'home', art: <Pic e="🧩" />, en: 'Planets home', vi: 'Kéo hành tinh về nhà', tag: '3+', cls: 'from-fuchsia-500 to-indigo-700' },
+              { id: 'quiz', art: <Pic e="🎯" />, en: 'Which planet?', vi: 'Nghe và chọn', tag: '4+', cls: 'from-amber-400 to-orange-700' },
+              { id: 'order', art: <Pic e="🔢" />, en: 'Line up!', vi: 'Xếp theo thứ tự', tag: '4+', cls: 'from-emerald-400 to-teal-700' },
+              { id: 'jigsaw', art: <Pic e="🖼️" />, en: 'Jigsaw', vi: 'Ghép ảnh hành tinh', tag: '4+', cls: 'from-sky-400 to-blue-800' },
+              { id: 'memory', art: <Pic e="🃏" />, en: 'Memory', vi: 'Lật thẻ tìm cặp', tag: '5+', cls: 'from-rose-400 to-pink-800' },
+            ]
+  const title = id === 'me' ? 'Me 🧑‍🚀' : id === 'ocean' ? "Splash's ocean 🐬" : id === 'planets' ? 'Planet games 🪐' : "Let's play! 🎮"
   return (
     <Screen>
-      <TopBar
-        onBack={onClose}
-        backLabel="SPACE"
-        stars={stars}
-        middle={
-          <div className={`flex items-center ${c0 && L.portrait ? 'flex-col gap-1' : c0 ? 'gap-3' : 'gap-4'}`}>
-            <div className={`font-black ${c0 ? 'text-2xl' : 'text-4xl'}`}>Let's play!</div>
-            <button
-              data-testid="stickers-button"
-              onClick={() => {
-                playPop()
-                onPick('stickers')
-              }}
-              style={c0 ? { minHeight: 44 } : undefined}
-              className={`flex items-center gap-2 rounded-full border-2 border-amber-300/70 bg-gradient-to-r from-indigo-500 to-fuchsia-600 font-black shadow-lg active:scale-95 ${
-                c0 ? 'px-3 text-sm' : 'px-4 py-2 text-lg'
-              }`}
-            >
-              🌟 MY STICKERS <span className="rounded-full bg-black/25 px-2 text-base">{stickersUnlocked(stars)}</span>
-            </button>
-          </div>
-        }
-      />
-      <div className={`flex flex-1 flex-col items-center overflow-y-auto ${c0 ? 'gap-2 p-2' : 'gap-5 p-3'}`}>
-        <div className={`my-auto flex w-full flex-col items-center ${c0 ? 'gap-2' : 'gap-5'}`}>
-          {/* Captain Star banner */}
-          <button
-            data-testid="game-hero"
-            onClick={() => {
-              playPop()
-              onPick('hero')
-            }}
-            className={`relative flex w-full max-w-[64rem] items-center overflow-hidden rounded-[2rem] border-4 border-amber-300/80 bg-gradient-to-r from-rose-600 via-blue-700 to-sky-500 text-left shadow-[0_10px_50px_rgba(251,191,36,0.35)] active:scale-[0.98] ${
-              c0 ? 'h-[92px] gap-2 px-3' : 'h-36 gap-5 px-8'
-            }`}
-          >
-            <span className="pointer-events-none absolute inset-0 opacity-20" style={{ background: 'repeating-conic-gradient(from 0deg at 15% 50%, #fff 0deg 6deg, transparent 6deg 20deg)' }} />
-            <span className="relative shrink-0">
-              <CaptainStar size={c0 ? 78 : 128} cheer />
-            </span>
-            <span className="relative min-w-0 flex-1">
-              <b className={`block font-black italic leading-none tracking-wide drop-shadow ${c0 ? 'text-xl' : 'text-5xl'}`}>Captain Star</b>
-              <small className={`block font-bold text-amber-100 ${c0 ? 'text-[11px] leading-tight' : 'text-xl'}`}>
-                Siêu anh hùng vũ trụ · {loadHero().done.length}/5 nhiệm vụ 🎖️
-              </small>
-            </span>
-            {!c0 && (
-              <span className="relative shrink-0 animate-float">
-                <StarShield size={90} />
-              </span>
-            )}
-            <span className={`absolute rounded-full bg-amber-300 font-black text-rose-700 ${c0 ? 'right-2 top-1.5 px-1.5 text-[10px]' : 'right-5 top-3 px-3 text-base'}`}>HERO</span>
-          </button>
-          {/* the big adventures */}
-          <div className={`flex flex-wrap justify-center ${c0 ? 'gap-2' : 'gap-5'}`}>
-            {featured.map((f) => (
-              <button
-                data-testid={`game-${f.g}`}
-                key={f.g}
-                onClick={() => {
-                  playPop()
-                  onPick(f.g)
-                }}
-                className={`relative flex items-center overflow-hidden rounded-[2rem] border-2 border-white/25 bg-gradient-to-br ${f.cls} text-left shadow-[0_10px_40px_rgba(14,165,233,0.35)] active:scale-95 ${
-                  c0 ? (L.portrait ? 'h-[84px] w-[340px] gap-2 px-3' : 'h-[96px] w-[calc(20vw-10px)] max-w-[180px] gap-1 px-1') : (L.portrait ? 'h-36 w-[26rem] gap-3 px-5' : 'h-40 w-[min(18.4vw,17rem)] gap-1 px-2')
-                }`}
-              >
-                <span className={`absolute rounded-full bg-black/25 font-extrabold ${c0 ? 'right-2.5 top-2 px-1.5 text-[10px]' : 'right-4 top-3 px-2 text-sm'}`}>{f.tag}</span>
-                <span className="flex shrink-0 items-center justify-center">{f.art}</span>
-                <span className="min-w-0">
-                  <b className={`block font-black leading-tight drop-shadow ${c0 ? 'text-[15px]' : 'text-xl'}`}>{f.en}</b>
-                  <small className={`block font-semibold text-white/90 ${c0 ? 'text-[11px] leading-tight' : 'text-sm'}`}>{f.vi}</small>
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className={`flex flex-wrap justify-center ${c0 ? 'gap-2' : 'gap-3'}`}>
-            {cards.map((c) => (
-              <button
-                data-testid={`game-${c.g}`}
-                key={c.g}
-                onClick={() => {
-                  playPop()
-                  onPick(c.g)
-                }}
-                className={`relative flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br ${c.cls} text-center shadow-xl active:scale-95 ${
-                  c0 ? 'h-[84px] w-[96px] p-1' : 'h-28 w-32 gap-0 p-2'
-                }`}
-              >
-                <span className={`absolute rounded-full bg-black/25 font-extrabold ${c0 ? 'right-1.5 top-1 px-1 text-[9px]' : 'right-2.5 top-2 px-1.5 text-[11px]'}`}>{c.age}</span>
-                <span className={c0 ? 'text-3xl' : 'text-4xl'}>{c.icon}</span>
-                <b className={`font-black leading-tight ${c0 ? 'text-[12px]' : 'text-base'}`}>{c.en}</b>
-                <small className={`font-semibold text-white/85 ${c0 ? 'text-[10px] leading-tight' : 'text-sm'}`}>{c.vi}</small>
-              </button>
-            ))}
-          </div>
-        </div>
+      <TopBar onBack={onClose} backLabel={id === 'play' || id === 'me' ? 'HOME' : 'BACK'} stars={stars} middle={<div className={`font-black ${c0 ? 'text-xl' : 'text-4xl'}`}>{title}</div>} />
+      <div className="flex flex-1 items-center justify-center overflow-y-auto p-3">
+        <CardGrid items={items} onPick={(g) => onPick(g as Game)} />
       </div>
     </Screen>
   )
@@ -423,11 +337,14 @@ export function GamesHub({
   onStar,
   onClose,
   onSay,
+  section,
 }: {
   stars: number
   onStar: () => void
   onClose: (to3D: boolean) => void
   onSay: Say
+  /** which door opened the hub */
+  section: 'play' | 'me'
 }) {
   const [game, setGame] = useState<Game>('menu')
   const [popup, setPopup] = useState<number | null>(null)
@@ -446,6 +363,7 @@ export function GamesHub({
   // the child is back in the menu, so the popup never interrupts a story or a launch
   useEffect(() => {
     if (pending === null || CALM.includes(game)) return
+    if (game === 'ocean' || game === 'planets') return
     const t = setTimeout(() => {
       setPopup(pending)
       setPending(null)
@@ -456,7 +374,10 @@ export function GamesHub({
     stopSpeaking()
     setGame(g)
   }
-  const back = () => go('menu')
+  const OCEAN: Game[] = ['dolphin', 'sea']
+  const PLANET_GAMES: Game[] = ['home', 'quiz', 'order', 'jigsaw', 'memory']
+  // BACK goes one step up: game → its group → PLAY / ME → home
+  const back = () => go(OCEAN.includes(game) ? 'ocean' : PLANET_GAMES.includes(game) ? 'planets' : 'menu')
   let screen: React.ReactNode
   if (game === 'home') screen = <PlanetsHome onExit={(to3D) => (to3D ? onClose(true) : back())} onSay={onSay} onWin={() => [0, 1, 2].forEach(onStar)} />
   else if (game === 'quiz') screen = <Quiz stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
@@ -468,18 +389,13 @@ export function GamesHub({
   else if (game === 'station') screen = <Station stars={stars} onBack={back} onSay={onSay} />
   else if (game === 'rocket') screen = <RocketLab stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'dolphin') screen = <DolphinGame stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
-  else if (game === 'sky')
-    screen = (
-      <Suspense fallback={<Screen>{null}</Screen>}>
-        <SkyHub stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
-      </Suspense>
-    )
   else if (game === 'me') screen = <MeScreen stars={stars} onBack={back} onSay={onSay} />
   else if (game === 'hero') screen = <HeroHQ stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'sea') screen = <DeepSea stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'workshop') screen = <RobotWorkshop stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'wish') screen = <ShootingWish stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
-  else screen = <Menu stars={stars} onPick={go} onClose={() => onClose(false)} onSay={onSay} />
+  else if (game === 'ocean' || game === 'planets') screen = <Menu id={game} stars={stars} onPick={go} onClose={() => go('menu')} onSay={onSay} />
+  else screen = <Menu id={section} stars={stars} onPick={go} onClose={() => onClose(false)} onSay={onSay} />
   return (
     <>
       {screen}

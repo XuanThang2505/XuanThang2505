@@ -15,7 +15,6 @@ import { speak, stopSpeaking } from '../utils/speech'
 import { ensureAudio, playPop, playSparkle } from '../utils/soundEffects'
 import { loadStory } from '../data/storyData'
 const ViRecorder = lazy(() => import('./ViRecorder').then((m) => ({ default: m.ViRecorder })))
-import { Cosmo } from '../story/Cosmo'
 import { useLayout, type Layout } from '../utils/useLayout'
 import type { Settings } from '../App'
 
@@ -441,16 +440,16 @@ function PlanetDock({ currentId, onSelectPlanet, onOpenGames, stars, L }: Pick<P
         )}
       </button>
       <button
-        data-testid="dock-play"
+        data-testid="dock-home"
         onClick={onOpenGames}
-        aria-label="Play games"
+        aria-label="Home"
         className="relative mr-1 flex shrink-0 flex-col items-center border-r border-white/10 pr-2 transition-transform duration-300 active:scale-90"
       >
         <span className={`flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-700 shadow-lg shadow-sky-500/40 ${ball}`}>
-          <Cosmo size={c ? 34 : 44} wave={false} fly={false} />
+          <span className={c ? 'text-2xl' : 'text-3xl'}>🏠</span>
         </span>
         {stars > 0 && <span className="absolute -right-0.5 -top-1.5 rounded-full bg-amber-400 px-1.5 text-[11px] font-black text-slate-900 shadow">⭐{stars}</span>}
-        {!c && <span className="mt-1 rounded-full px-2 text-[11px] font-extrabold leading-tight tracking-wide text-white/85">PLAY</span>}
+        {!c && <span className="mt-1 rounded-full px-2 text-[11px] font-extrabold leading-tight tracking-wide text-white/85">HOME</span>}
       </button>
       {PLANETS.map((p) => {
         const active = p.id === currentId
@@ -687,11 +686,37 @@ function ParentPanel({
   )
 }
 
-// ---------------------------------------------------------------- HUD
-export function IPadHUD(props: Props) {
+// ---------------------------------------------------------------- parent corner
+/** 🔒 hold 2 s → grown-up question → settings. Used on the home screen and in space. */
+export function ParentAccess({ settings, hasViVoice, stars, onSettingsChange }: { settings: Settings; hasViVoice: boolean; stars: number; onSettingsChange: (s: Settings) => void }) {
+  const L = useLayout()
   const [panelOpen, setPanelOpen] = useState(false)
   const [gateOpen, setGateOpen] = useState(false)
   const [recorderOpen, setRecorderOpen] = useState(false)
+  return (
+    <>
+      <ParentLock onOpen={() => setGateOpen(true)} L={L} />
+      {gateOpen && (
+        <ParentGate
+          onPass={() => {
+            setGateOpen(false)
+            setPanelOpen(true)
+          }}
+          onClose={() => setGateOpen(false)}
+        />
+      )}
+      {panelOpen && <ParentPanel settings={settings} hasViVoice={hasViVoice} stars={stars} onChange={onSettingsChange} onRecord={() => setRecorderOpen(true)} onClose={() => setPanelOpen(false)} />}
+      {recorderOpen && (
+        <Suspense fallback={null}>
+          <ViRecorder onClose={() => setRecorderOpen(false)} />
+        </Suspense>
+      )}
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- HUD
+export function IPadHUD(props: Props) {
   const L = useLayout()
   const { planet, compareOn, flying } = props
   const c = L.compact
@@ -766,7 +791,7 @@ export function IPadHUD(props: Props) {
               {!c && 'BACK'}
             </button>
           )}
-          <ParentLock onOpen={() => setGateOpen(true)} L={L} />
+          <ParentAccess settings={props.settings} hasViVoice={props.hasViVoice} stars={props.stars} onSettingsChange={props.onSettingsChange} />
         </div>
 
         {L.portrait ? (
@@ -786,23 +811,6 @@ export function IPadHUD(props: Props) {
         )}
       </div>
 
-      {gateOpen && (
-        <ParentGate
-          onPass={() => {
-            setGateOpen(false)
-            setPanelOpen(true)
-          }}
-          onClose={() => setGateOpen(false)}
-        />
-      )}
-      {panelOpen && (
-        <ParentPanel settings={props.settings} hasViVoice={props.hasViVoice} stars={props.stars} onChange={props.onSettingsChange} onRecord={() => setRecorderOpen(true)} onClose={() => setPanelOpen(false)} />
-      )}
-      {recorderOpen && (
-        <Suspense fallback={null}>
-          <ViRecorder onClose={() => setRecorderOpen(false)} />
-        </Suspense>
-      )}
     </div>
   )
 }

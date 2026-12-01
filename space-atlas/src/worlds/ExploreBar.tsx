@@ -24,6 +24,8 @@ export function ExploreBar({
   onBedtime,
   onAR,
   onMoon,
+  onWhy,
+  onVS,
 }: {
   view: ViewId
   flying: boolean
@@ -35,6 +37,8 @@ export function ExploreBar({
   onBedtime: () => void
   onAR: () => void
   onMoon: () => void
+  onWhy: () => void
+  onVS: () => void
 }) {
   const c = L.compact
   const [years, setYears] = useState(0)
@@ -72,16 +76,17 @@ export function ExploreBar({
               </span>,
             ]
           : []),
+        btn('ex-vs', '⚔️', 'VS', onVS, true),
         btn('ex-age', '🎂', 'MY AGE', () => onOpen('age')),
         btn('ex-builder', '🛠️', 'MY PLANET', () => onOpen('builder')),
-        btn('ex-stars', '✨', 'STARS', () => onOpen('stars'), true),
-        btn('ex-sky', '🔭', 'TONIGHT', () => onOpen('sky')),
         btn('ex-bedtime', '🌙', 'BEDTIME', onBedtime),
         btn('ex-passport', '🛂', 'PASSPORT', () => onOpen('passport')),
       ]
     : [
         ...(view !== 'sun' ? [btn('ex-land', '🚀', 'LAND!', onLand, true)] : []),
         ...(view === 'earth' ? [btn('ex-moon', '🌙', 'MOON!', onMoon, true)] : []),
+        btn('ex-why', '❓', 'WHY?', onWhy, view === 'sun'),
+        btn('ex-vs', '⚔️', 'VS', onVS),
         ...(view !== 'sun' && arSupported() ? [btn('ex-ar', '🥽', 'MY ROOM', onAR)] : []),
         btn('ex-passport', '🛂', 'PASSPORT', () => onOpen('passport')),
       ]
