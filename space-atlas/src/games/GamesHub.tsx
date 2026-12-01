@@ -8,7 +8,9 @@
  * Kid rules everywhere: no losing, no timer, everything is spoken, a wrong tap just
  * says "Try again!" and (after two misses) the right answer starts to glow.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { CONSTELLATIONS, skyStore } from '../data/skyData'
+const SkyHub = lazy(() => import('../sky/SkyHub'))
 import { GAME_LINES, PLANET_MAP, PLANET_ORDER, PUZZLE_LINES, QUIZ, type PlanetId } from '../data/planetsData'
 import { playBoing, playPop, playSparkle } from '../utils/soundEffects'
 import { speak, stopSpeaking } from '../utils/speech'
@@ -36,9 +38,9 @@ import { Cosmo, Splash } from '../story/Cosmo'
 import { Done, QuestionButton, Screen, shuffle, TopBar, wait } from './ui'
 
 import type { Say } from './ui'
-type Game = 'menu' | 'home' | 'quiz' | 'order' | 'jigsaw' | 'memory' | 'stickers' | 'story' | 'station' | 'wish' | 'rocket' | 'dolphin' | 'sea' | 'workshop' | 'hero' | 'me'
+type Game = 'menu' | 'home' | 'quiz' | 'order' | 'jigsaw' | 'memory' | 'stickers' | 'story' | 'station' | 'wish' | 'rocket' | 'dolphin' | 'sea' | 'workshop' | 'hero' | 'me' | 'sky'
 /** Games with their own big celebrations: a new-sticker popup waits until the child is back in the menu. */
-const CALM: Game[] = ['story', 'station', 'wish', 'rocket', 'dolphin', 'sea', 'workshop', 'hero', 'me']
+const CALM: Game[] = ['story', 'station', 'wish', 'rocket', 'dolphin', 'sea', 'workshop', 'hero', 'me', 'sky']
 
 import { loadStars, saveStars } from './stars'
 export { loadStars, saveStars }
@@ -53,7 +55,8 @@ function Menu({ stars, onPick, onClose, onSay }: { stars: number; onPick: (g: Ga
   }, [onSay])
   const story = loadStory()
   const featured: { g: Game; art: React.ReactNode; en: string; vi: string; tag: string; cls: string }[] = [
-    { g: 'me', art: <MeAstronaut size={c0 ? 74 : 120} float={false} />, en: 'Me in space', vi: 'Con là phi hành gia!', tag: 'NEW', cls: 'from-slate-300 via-sky-600 to-indigo-800' },
+    { g: 'sky', art: <span className={`animate-float ${c0 ? 'text-5xl' : 'text-7xl'}`}>🌌</span>, en: 'Star sky', vi: `Nối sao, ngắm trời · ${skyStore.get().length}/${CONSTELLATIONS.length} ⭐`, tag: 'NEW', cls: 'from-indigo-400 via-blue-800 to-slate-950' },
+    { g: 'me', art: <MeAstronaut size={c0 ? 74 : 120} float={false} />, en: 'Me in space', vi: 'Con là phi hành gia!', tag: 'ME', cls: 'from-slate-300 via-sky-600 to-indigo-800' },
     {
       g: 'story',
       art: <Cosmo size={c0 ? 56 : 80} />,
@@ -465,6 +468,12 @@ export function GamesHub({
   else if (game === 'station') screen = <Station stars={stars} onBack={back} onSay={onSay} />
   else if (game === 'rocket') screen = <RocketLab stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'dolphin') screen = <DolphinGame stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
+  else if (game === 'sky')
+    screen = (
+      <Suspense fallback={<Screen>{null}</Screen>}>
+        <SkyHub stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
+      </Suspense>
+    )
   else if (game === 'me') screen = <MeScreen stars={stars} onBack={back} onSay={onSay} />
   else if (game === 'hero') screen = <HeroHQ stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'sea') screen = <DeepSea stars={stars} onBack={back} onStar={onStar} onSay={onSay} />

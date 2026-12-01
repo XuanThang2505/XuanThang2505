@@ -74,6 +74,7 @@ export function ExploreBar({
           : []),
         btn('ex-age', '🎂', 'MY AGE', () => onOpen('age')),
         btn('ex-builder', '🛠️', 'MY PLANET', () => onOpen('builder')),
+        btn('ex-stars', '✨', 'STARS', () => onOpen('stars'), true),
         btn('ex-sky', '🔭', 'TONIGHT', () => onOpen('sky')),
         btn('ex-bedtime', '🌙', 'BEDTIME', onBedtime),
         btn('ex-passport', '🛂', 'PASSPORT', () => onOpen('passport')),

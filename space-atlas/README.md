@@ -91,6 +91,23 @@ App tự co giãn theo mọi màn hình, nằm ngang hay dọc, không cần cà
 
 Mã nguồn: `src/utils/useLayout.ts` (nhận diện kiểu màn hình), `src/index.css` (cỡ gốc), `IPadHUD.tsx`, `src/games/*`.
 
+## ✨ Star sky + chuẩn bị lên store (bản 7)
+
+Mở từ thẻ **Star sky** trong PLAY, hoặc nút **✨ STARS** khi đang xem Hệ Mặt Trời.
+
+- **🐬 Star pictures** (nối sao): 8 chòm sao thật – Cá Heo, Nam Thập Tự, Tiên Hậu, Thiên Nga, Bắc Đẩu, Sư Tử, Thợ Săn (Orion), Bọ Cạp. Ngôi sao cần chạm sẽ sáng nhấp nháy, mỗi sao được đếm to "One! Two! Three!…". Nối xong, nét vẽ chuyển màu vàng và **con vật hiện ra, chuyển động**. Vùng chạm rộng: sao nào gần ngón tay nhất sẽ nhận, sao đang sáng được ưu tiên. Chạm nhầm không bị trừ điểm. Mỗi chòm sao xong được +2 ⭐ và lưu lại.
+- **🔭 Sky view**: bầu trời thật trên Hà Nội / Đà Nẵng / TP.HCM, lúc này hoặc 8 giờ tối, 5 giờ sáng. Có khoảng 1.600 ngôi sao thật (vệ tinh Hipparcos), dải Ngân Hà, các chòm sao (chòm bé đã nối có màu vàng kèm hình con vật), sao sáng có tên (Bắc Cực, Thiên Lang, Chức Nữ – Ngưu Lang, Tua Rua…), hành tinh, Mặt Trăng đúng pha. **🛣️ Planet road** là đường hoàng đạo, nơi các hành tinh cùng đi. Bấm **📱 MOVE THE iPAD** rồi giơ iPad lên trời: hình xoay theo cảm biến và la bàn (cần bấm Cho phép). Có thể kéo bằng tay, bấm N/E/S/W hoặc ➕➖. Chạm vào một thiên thể để nghe tên.
+- **☀️ Sun family** (các mối liên kết): sợi chỉ sáng nối Mặt Trời với từng hành tinh, nối hành tinh với mặt trăng của nó. Chạm hành tinh: "Earth goes around the Sun." **💡 LIGHT TRIP**: tia sáng bay từ Mặt Trời tới hành tinh và hiện thời gian thật (Trái Đất 8 phút, Sao Hải Vương 4 giờ).
+- **🌙 Star stories**: trước giờ ngủ, từng chòm sao tự vẽ chậm và kể một câu chuyện ngắn, cuối cùng là "Good night, little astronaut!".
+- **Nhẹ máy**: Sky view chỉ vẽ một canvas 2D khi có thay đổi (không chạy vòng hình liên tục). Sun family dùng một vòng 30 hình/giây và tự dừng khi màn hình ẩn. Phần Star sky là một gói tải riêng khoảng 34 KB (nén).
+
+Chuẩn bị cho App Store / Google Play:
+- **Cổng phụ huynh**: sau khi giữ 🔒 2 giây, phải chọn đúng kết quả một phép nhân viết bằng chữ ("sáu nhân bốn") thì mới vào cài đặt. Trẻ 4–5 tuổi chưa đọc được.
+- **📜 Quyền riêng tư & ghi công** trong cài đặt phụ huynh: không thu thập dữ liệu, không quảng cáo, không theo dõi; liệt kê nguồn và giấy phép.
+- **Offline trọn vẹn**: lần mở đầu tiên có mạng, app tự lưu toàn bộ (khoảng 500 tệp, 14 MB). Sau đó mọi phần, kể cả phần chưa mở lần nào, đều chạy khi không có mạng. Khi có bản mới, tệp nào không đổi thì chép lại từ bộ nhớ cũ, không tải lại (`precache.json` có mã băm từng tệp).
+
+Nguồn dữ liệu sao: vị trí chòm sao theo Yale Bright Star Catalogue (phạm vi công cộng); 1.600 sao và đường viền Ngân Hà lấy từ d3-celestial của Olaf Frohn (BSD-3-Clause), dữ liệu gốc từ Hipparcos (ESA). Vị trí hành tinh, Mặt Trăng tính bằng astronomy-engine (MIT).
+
 ## 🧑‍🚀 Me in space + ảnh thật (bản 6)
 
 - **Me in space** (thẻ lớn đầu tiên trong PLAY): phi hành gia mang **mặt thật của bé**. Bố mẹ **giữ nút 2 giây** → chọn/chụp ảnh → kéo và phóng to cho khuôn mặt vào vòng tròn. Ảnh được thu nhỏ (~384 px, ~10–40 KB) và **chỉ lưu trong iPad (localStorage)**, không gửi đi đâu; có nút xóa ảnh.
@@ -254,7 +271,10 @@ src/
   games/ui.tsx                Khung màn hình, thanh trên, nút câu hỏi dùng chung
   games/PlanetsHome.tsx       Trò kéo thả "Put planets home"
   games/PlanetBall2D.tsx      Hành tinh 2D vẽ từ ảnh thật (dùng chung cho các trò)
-public/sw.js               Service worker: chạy offline sau lần dùng đầu tiên
+  sky/SkyHub.tsx              Star sky: Star pictures, Sky view, Sun family, Star stories (gói tải riêng)
+  data/skyData.ts             Chòm sao, sao sáng, câu nói của phần Star sky
+  data/skyCatalog.ts          1.600 sao thật + Ngân Hà (d3-celestial, BSD-3)
+public/sw.js               Service worker: lưu toàn bộ app ở lần mở đầu, chạy offline
 scripts/phrases.ts         In ra mọi câu tiếng Anh app sẽ đọc
 scripts/make_voice.py      Thu giọng Mỹ (Kokoro af_heart) thành mp3 + manifest.json
 public/textures/           Ảnh thật: Trái Đất (three.js, MIT) + các hành tinh khác và Mặt Trăng (Solar System Scope, CC BY 4.0)

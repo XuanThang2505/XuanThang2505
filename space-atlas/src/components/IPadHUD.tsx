@@ -8,6 +8,7 @@
  * Touch targets are never smaller than 44 px (Apple's guideline). Safe areas (notch, Dynamic
  * Island, home bar) are respected on every side.
  */
+import { skyStore } from '../data/skyData'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { FACTS, PLANETS, type Lesson, type PlanetData, type ViewId, type VocabWord } from '../data/planetsData'
 import { speak, stopSpeaking } from '../utils/speech'
@@ -531,6 +532,56 @@ function Toggle({ label, sub, value, onChange }: { label: string; sub?: string; 
   )
 }
 
+// ---------------------------------------------------------------- parental gate
+const VI_NUM = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
+const EN_NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+/**
+ * Grown-ups only: a multiplication written in words (a 4–5 year old cannot read it).
+ * Store rule for kids' apps: settings, links and purchases sit behind a parental gate.
+ */
+function ParentGate({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
+  const [q] = useState(() => {
+    const a = 3 + Math.floor(Math.random() * 7)
+    const b = 2 + Math.floor(Math.random() * 4)
+    const ans = a * b
+    const opts = new Set([ans])
+    while (opts.size < 4) opts.add(Math.max(4, ans + (Math.floor(Math.random() * 9) - 4)))
+    return { a, b, ans, opts: [...opts].sort((x, y) => x - y) }
+  })
+  const [wrong, setWrong] = useState(false)
+  return (
+    <div data-testid="parent-gate" data-answer={q.ans} className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
+      <div className="w-[min(94vw,420px)] rounded-3xl border border-white/10 bg-slate-900 p-5 text-center text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="text-xl font-extrabold">👨‍👩‍👧 Dành cho bố mẹ</div>
+        <div className="mt-2 text-base text-slate-300">Chọn kết quả của phép tính:</div>
+        <div className="mt-2 text-2xl font-black text-amber-300">
+          {VI_NUM[q.a]} nhân {VI_NUM[q.b]}
+        </div>
+        <div className="text-sm text-slate-400">
+          ({EN_NUM[q.a]} times {EN_NUM[q.b]})
+        </div>
+        <div className="mt-4 grid grid-cols-4 gap-2">
+          {q.opts.map((n) => (
+            <button
+              key={n}
+              data-testid={`gate-${n}`}
+              onClick={() => (n === q.ans ? onPass() : wrong ? onClose() : setWrong(true))}
+              className="rounded-2xl bg-white/10 py-3 text-2xl font-black active:scale-95"
+              style={{ minHeight: 56 }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        {wrong && <div className="mt-3 text-sm text-rose-300">Chưa đúng, thử lại một lần nữa.</div>}
+        <button onClick={onClose} className="mt-4 w-full rounded-2xl bg-white/10 py-2 font-bold">
+          Đóng
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function ParentPanel({
   settings,
   hasViVoice,
@@ -601,10 +652,30 @@ function ParentPanel({
               Mở màn hình thu âm
             </button>
           </div>
+          <details data-testid="credits" className="rounded-2xl bg-white/5 px-4 py-3 text-white">
+            <summary className="cursor-pointer text-lg font-bold">📜 Quyền riêng tư & ghi công</summary>
+            <div className="mt-2 space-y-2 text-sm text-slate-200">
+              <p>
+                <b>Quyền riêng tư:</b> ứng dụng không thu thập, không gửi đi bất kỳ dữ liệu nào. Không quảng cáo, không theo dõi. Ảnh của bé, giọng thu âm của gia đình và tiến độ chỉ lưu trên chính máy này; xoá ứng dụng là xoá hết.
+              </p>
+              <p>
+                <b>Ảnh thật:</b> NASA (phạm vi công cộng; ứng dụng không do NASA xác nhận). Ảnh Sao Mộc của Juno: NASA/JPL-Caltech/SwRI/MSSS, xử lý Kevin M. Gill (CC BY).
+              </p>
+              <p>
+                <b>Bề mặt hành tinh:</b> Solar System Scope (CC BY 4.0) · Trái Đất: three.js (MIT).
+              </p>
+              <p>
+                <b>Vị trí sao, hành tinh:</b> astronomy-engine, Don Cross (MIT) · Yale Bright Star Catalogue (phạm vi công cộng) · sao và Ngân Hà: d3-celestial, Olaf Frohn (BSD-3-Clause), dữ liệu Hipparcos (ESA).
+              </p>
+              <p>
+                <b>Giọng đọc tiếng Anh:</b> Kokoro-82M (Apache-2.0). <b>Đồ hoạ 3D:</b> three.js, React Three Fiber (MIT).
+              </p>
+            </div>
+          </details>
           <div className="rounded-2xl bg-white/5 px-4 py-3 text-white">
             <div className="text-lg font-bold">📈 Tiến độ của bé</div>
             <div className="mt-1 text-sm text-slate-200">
-              ⭐ {stars} sao · 💎 {story.done}/8 viên pha lê · 🧩 {Math.min(12, Math.floor(stars / 3))}/12 hình dán {story.finished ? '· 🏆 Hoàn thành cốt truyện' : ''}
+              ⭐ {stars} sao · 💎 {story.done}/8 viên pha lê · 🧩 {Math.min(12, Math.floor(stars / 3))}/12 hình dán · ✨ {skyStore.get().length}/8 chòm sao {story.finished ? '· 🏆 Hoàn thành cốt truyện' : ''}
             </div>
           </div>
         </div>
@@ -619,6 +690,7 @@ function ParentPanel({
 // ---------------------------------------------------------------- HUD
 export function IPadHUD(props: Props) {
   const [panelOpen, setPanelOpen] = useState(false)
+  const [gateOpen, setGateOpen] = useState(false)
   const [recorderOpen, setRecorderOpen] = useState(false)
   const L = useLayout()
   const { planet, compareOn, flying } = props
@@ -694,7 +766,7 @@ export function IPadHUD(props: Props) {
               {!c && 'BACK'}
             </button>
           )}
-          <ParentLock onOpen={() => setPanelOpen(true)} L={L} />
+          <ParentLock onOpen={() => setGateOpen(true)} L={L} />
         </div>
 
         {L.portrait ? (
@@ -714,6 +786,15 @@ export function IPadHUD(props: Props) {
         )}
       </div>
 
+      {gateOpen && (
+        <ParentGate
+          onPass={() => {
+            setGateOpen(false)
+            setPanelOpen(true)
+          }}
+          onClose={() => setGateOpen(false)}
+        />
+      )}
       {panelOpen && (
         <ParentPanel settings={props.settings} hasViVoice={props.hasViVoice} stars={props.stars} onChange={props.onSettingsChange} onRecord={() => setRecorderOpen(true)} onClose={() => setPanelOpen(false)} />
       )}

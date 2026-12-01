@@ -263,6 +263,48 @@ button {
     50% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); }
   }
   .animate-glow-ring { animation: glow-ring 1.3s ease-out infinite; }
+
+  /* star sky: a line draws itself, a constellation figure comes alive, threads flow */
+  @keyframes draw-line {
+    from { stroke-dashoffset: var(--len); }
+    to { stroke-dashoffset: 0; }
+  }
+  .animate-draw-line { stroke-dasharray: var(--len); animation: draw-line 0.5s ease-out forwards; }
+  .animate-draw-slow { stroke-dasharray: var(--len); animation: draw-line 1.6s ease-in-out forwards; }
+
+  @keyframes figure-in {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-12deg); filter: blur(12px); }
+    60% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.08) rotate(3deg); filter: blur(0); }
+    100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1) rotate(0); filter: blur(0); }
+  }
+  .animate-figure-in { animation: figure-in 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+  @keyframes figure-live {
+    0%, 100% { transform: translate(-50%, -50%) rotate(-3deg) translateY(0); }
+    50% { transform: translate(-50%, -50%) rotate(3deg) translateY(-3%); }
+  }
+  .animate-figure-live { animation: figure-live 3.2s ease-in-out infinite; opacity: 0.55; }
+
+  @keyframes star-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.7); opacity: 0.55; }
+  }
+  .animate-star-pulse { animation: star-pulse 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  @keyframes burst {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+  }
+  .animate-burst { animation: burst 1.1s ease-out forwards; }
+
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  .animate-orbit { animation: orbit var(--period) linear infinite; transform-box: view-box; transform-origin: 0 0; }
+  @keyframes thread-flow { to { stroke-dashoffset: -40; } }
+  .animate-thread { stroke-dasharray: 6 14; animation: thread-flow 1.4s linear infinite; }
+  @keyframes photon {
+    from { transform: translateX(var(--from)); }
+    to { transform: translateX(var(--to)); }
+  }
+  .animate-photon { animation: photon var(--dur) linear forwards; transform-box: view-box; }
 }
 
 /* hide scrollbars on the horizontally scrolling dock */

@@ -2,15 +2,60 @@
  * Offline support for Space Atlas.
  * - Page (navigation) and the voice-clip list: network first, so a new version (and new
  *   voice lines) shows up as soon as there is internet; falls back to the cache offline.
- * - Everything else from this site (JS, textures, voice clips) and Google Fonts:
- *   cache first, saved the first time it is used. After one full run the app works offline.
+ * - Everything else from this site (JS, textures, voice clips) and Google Fonts: cache first.
+ * - At install every file in precache.json is saved (about 14 MB, once), so the whole app works
+ *   offline after the first start – also the parts the child has never opened. Files that did not
+ *   change since the last version (same hash) are copied from the old cache, not downloaded again.
  */
 // bump on every release so old caches are dropped
-const CACHE = 'space-atlas-v12'
+const CACHE = 'space-atlas-v13'
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './audio/en/manifest.json']
 
+async function precacheAll() {
+  const cache = await caches.open(CACHE)
+  let list
+  try {
+    list = await (await fetch('./precache.json', { cache: 'no-store' })).json()
+  } catch {
+    return // dev server: no list
+  }
+  // the list saved by the previous version, to reuse files that did not change
+  let old = {}
+  try {
+    const prev = await caches.match('./precache.json')
+    if (prev) for (const f of await prev.json()) old[f.url] = f.rev
+  } catch {
+    old = {}
+  }
+  const todo = [...list]
+  const worker = async () => {
+    for (let f = todo.shift(); f; f = todo.shift()) {
+      const url = new URL(f.url, self.registration.scope).href
+      try {
+        if (await cache.match(url)) continue
+        const prev = old[f.url] === f.rev ? await caches.match(url) : null
+        if (prev) await cache.put(url, prev)
+        else {
+          const res = await fetch(url, { cache: 'no-store' })
+          if (res.ok) await cache.put(url, res)
+        }
+      } catch {
+        /* saved later, when first used */
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker))
+  await cache.put('./precache.json', new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } }))
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()))
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(CORE))
+      .then(precacheAll)
+      .then(() => self.skipWaiting()),
+  )
 })
 
 self.addEventListener('activate', (e) => {
