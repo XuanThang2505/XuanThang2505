@@ -2,14 +2,14 @@
 import { PLANET_MAP, type PlanetId } from '../data/planetsData'
 
 export const TEXTURE_2D: Record<Exclude<PlanetId, 'sun'>, string> = {
-  mercury: './textures/mercury.jpg',
-  venus: './textures/venus.jpg',
-  earth: './textures/earth_atmos_2048.jpg',
-  mars: './textures/mars.jpg',
-  jupiter: './textures/jupiter.jpg',
-  saturn: './textures/saturn.jpg',
-  uranus: './textures/uranus.jpg',
-  neptune: './textures/neptune.jpg',
+  mercury: './textures/md/mercury.jpg',
+  venus: './textures/md/venus.jpg',
+  earth: './textures/md/earth_atmos_2048.jpg',
+  mars: './textures/md/mars.jpg',
+  jupiter: './textures/md/jupiter.jpg',
+  saturn: './textures/md/saturn.jpg',
+  uranus: './textures/md/uranus.jpg',
+  neptune: './textures/md/neptune.jpg',
 }
 
 function Ring({ id, size, half }: { id: PlanetId; size: number; half: 'front' | 'back' }) {

@@ -4,6 +4,9 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 const SolarScene = lazy(() => import('./components/SolarScene').then((m) => ({ default: m.SolarScene })))
 import { IPadHUD } from './components/IPadHUD'
 import { WelcomeScreen } from './components/WelcomeScreen'
+import { HomeScreen, type Door } from './components/HomeScreen'
+import { ParentAccess } from './components/IPadHUD'
+const SkyHub = lazy(() => import('./sky/SkyHub'))
 import { loadStars, saveStars } from './games/stars'
 const GamesHub = lazy(() => import('./games/GamesHub').then((m) => ({ default: m.GamesHub })))
 import type { ActiveEffect } from './components/PlanetMesh'
@@ -56,7 +59,9 @@ export default function App() {
   const [effect, setEffect] = useState<ActiveEffect | null>(null)
   const [activeWord, setActiveWord] = useState<string | null>(null)
   const [compareOn, setCompareOn] = useState(false)
-  const [gamesOpen, setGamesOpen] = useState(false)
+  // home → four doors; the 3D scene only exists while the child is in SPACE
+  const [door, setDoor] = useState<Door | 'home'>('home')
+  const gamesOpen = door === 'play' || door === 'me'
   const [explore, setExplore] = useState<Explore | null>(null)
   const layout = useLayout()
   const [timeScale, setTimeScale] = useState(1)
@@ -138,8 +143,9 @@ export default function App() {
       /* not supported – fine */
     }
     setStarted(true)
-    // load the games quietly in the background so PLAY opens at once
-    setTimeout(() => void import('./games/GamesHub'), 9000)
+    // load the 3D engine and the games quietly in the background so the doors open at once
+    setTimeout(() => void import('./components/SolarScene'), 1500)
+    setTimeout(() => void import('./games/GamesHub'), 6000)
     // only the first words a child hears, a few seconds after the intro flight
     setTimeout(() => void preloadVoiceClips(['SOLAR SYSTEM!', ...PLANET_ORDER.map((id) => PLANET_MAP[id].englishName + '!'), 'SUN!']), 4000)
     setTimeout(() => setViVoice(hasVietnameseVoice()), 800)
@@ -231,23 +237,35 @@ export default function App() {
     setCompareOn(!compareOn)
   }, [flying, compareOn, planet, say])
 
-  const openGames = useCallback(() => {
+  const goHome = useCallback(() => {
     playPop()
     stopSpeaking()
     setEffect(null)
     setActiveWord(null)
     setCompareOn(false)
-    setGamesOpen(true)
+    setBedtime(false)
+    setTimeScale(1)
+    setDoor('home')
+  }, [])
+  const openDoor = useCallback((d: Door) => {
+    stopSpeaking()
+    if (d === 'space') {
+      // every trip to SPACE starts with the intro flight to the whole Solar System
+      setPlanetId('system')
+      setTrail([])
+      setFlying(true)
+    }
+    setDoor(d)
   }, [])
 
   const closeGames = useCallback(
     (to3D: boolean) => {
       playPop()
       stopSpeaking()
-      setGamesOpen(false)
-      if (to3D) handleSelectPlanet('system')
+      if (to3D) openDoor('space')
+      else setDoor('home')
     },
-    [handleSelectPlanet],
+    [openDoor],
   )
 
   // ---- explore: land on planets, my age, my planet, tonight's sky, passport
@@ -329,12 +347,15 @@ export default function App() {
         setBedtime(true)
       }}
       onAR={openAR}
+      onWhy={() => planetId !== 'system' && openExplore({ kind: 'why', id: planetId })}
+      onVS={() => openExplore({ kind: 'vs', id: planetId === 'system' || planetId === 'sun' ? undefined : planetId })}
     />
   )
 
   return (
     <div className="relative h-[100dvh] w-screen touch-none select-none overflow-hidden bg-[#050818] font-nunito">
-      <Suspense fallback={null}>
+      {started && door === 'space' && (
+      <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-6xl"><span className="animate-float">🚀</span></div>}>
       <SolarScene
         viewId={planetId}
         started={started}
@@ -350,22 +371,38 @@ export default function App() {
         saver={settings.saver}
       />
       </Suspense>
+      )}
 
-      <AmbientStars on={started && !gamesOpen && !sleeping && !settings.saver} />
+      <AmbientStars on={started && door === 'space' && !sleeping && !settings.saver} />
+
+      {started && door === 'home' && (
+        <HomeScreen
+          stars={stars}
+          onOpen={openDoor}
+          onSay={say}
+          corner={<ParentAccess settings={settings} hasViVoice={viVoice} stars={stars} onSettingsChange={setSettings} />}
+        />
+      )}
 
       {started && gamesOpen && (
         <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">🚀</span></div>}>
-          <GamesHub stars={stars} onStar={addStar} onClose={closeGames} onSay={say} />
+          <GamesHub key={door} section={door as 'play' | 'me'} stars={stars} onStar={addStar} onClose={closeGames} onSay={say} />
         </Suspense>
       )}
 
-      {started && explore && (
+      {started && door === 'stars' && (
+        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">✨</span></div>}>
+          <SkyHub stars={stars} onStar={addStar} onBack={goHome} onSay={say} />
+        </Suspense>
+      )}
+
+      {started && door === 'space' && explore && (
         <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">🚀</span></div>}>
           <ExploreHost explore={explore} stars={stars} onClose={closeExplore} onStar={addStar} onSay={say} />
         </Suspense>
       )}
 
-      {started && bedtime && (
+      {started && door === 'space' && bedtime && (
         <div className="pointer-events-none absolute inset-0 z-20 bg-[#020617]/40 font-nunito">
           <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-slate-900/80 px-4 py-1 text-lg font-black text-sky-100">🌙 Bedtime · Giờ đi ngủ</div>
           <button
@@ -379,7 +416,7 @@ export default function App() {
         </div>
       )}
 
-      {started && !gamesOpen && !explore && !bedtime && (
+      {started && door === 'space' && !explore && !bedtime && (
         <IPadHUD
           planet={planet}
           currentId={planetId}
@@ -395,7 +432,7 @@ export default function App() {
           onToggleCompare={handleToggleCompare}
           onSelectPlanet={handleSelectPlanet}
           onBack={trail.length ? handleBack : undefined}
-          onOpenGames={openGames}
+          onOpenGames={goHome}
           explore={exploreBar}
           stars={stars}
           onFact={say}
