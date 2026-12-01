@@ -2,7 +2,7 @@
  * Offline support for Space Atlas.
  * - Page (navigation) and the voice-clip list: network first, so a new version (and new
  *   voice lines) shows up as soon as there is internet; falls back to the cache offline.
- * - Everything else from this site (JS, textures, voice clips) and Google Fonts: cache first.
+ * - Everything else from this site (JS, fonts, textures, voice clips): cache first.
  * - At install every file in precache.json is saved (about 14 MB, once), so the whole app works
  *   offline after the first start – also the parts the child has never opened. Files that did not
  *   change since the last version (same hash) are copied from the old cache, not downloaded again.
@@ -32,8 +32,8 @@ async function precacheAll() {
     for (let f = todo.shift(); f; f = todo.shift()) {
       const url = new URL(f.url, self.registration.scope).href
       try {
-        if (await cache.match(url)) continue
-        const prev = old[f.url] === f.rev ? await caches.match(url) : null
+        if (await cache.match(url, { ignoreVary: true })) continue
+        const prev = old[f.url] === f.rev ? await caches.match(url, { ignoreVary: true }) : null
         if (prev) await cache.put(url, prev)
         else {
           const res = await fetch(url, { cache: 'no-store' })
@@ -72,8 +72,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   const sameSite = url.origin === self.location.origin
-  const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'
-  if (!sameSite && !fonts) return
+  if (!sameSite) return
 
   if (req.mode === 'navigate') {
     e.respondWith(
@@ -96,13 +95,13 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(req, copy))
           return res
         })
-        .catch(() => caches.match(req)),
+        .catch(() => caches.match(req, { ignoreVary: true })),
     )
     return
   }
 
   e.respondWith(
-    caches.match(req).then(
+    caches.match(req, { ignoreVary: true }).then(
       (hit) =>
         hit ||
         fetch(req).then((res) => {

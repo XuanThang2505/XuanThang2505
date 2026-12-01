@@ -1,6 +1,15 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+// Nunito ships inside the app (works offline, no request to Google): only Latin + Vietnamese
+import '@fontsource/nunito/latin-600.css'
+import '@fontsource/nunito/latin-700.css'
+import '@fontsource/nunito/latin-800.css'
+import '@fontsource/nunito/latin-900.css'
+import '@fontsource/nunito/vietnamese-600.css'
+import '@fontsource/nunito/vietnamese-700.css'
+import '@fontsource/nunito/vietnamese-800.css'
+import '@fontsource/nunito/vietnamese-900.css'
 import './index.css'
 
 // Stop iOS pinch-zoom / double-tap zoom on the page itself (OrbitControls handles pinch on the canvas).

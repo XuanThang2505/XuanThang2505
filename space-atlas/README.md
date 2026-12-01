@@ -111,6 +111,8 @@ Mỗi màn hình tối đa 6 lựa chọn. Mọi menu dùng chung một kiểu t
 **Nhẹ hơn:**
 - 3D chỉ được tạo khi bé vào SPACE, và được giải phóng hoàn toàn khi bé về trang nhà. Trang nhà, các trò chơi và phần sao không dùng 3D, nên iPad mát hơn.
 - Hình hành tinh 2D trong trò chơi dùng ảnh 1024 px thay vì 2048 px, tốn ít bộ nhớ hơn 4 lần.
+- Phông Nunito nằm sẵn trong app (chỉ bộ chữ Latin và tiếng Việt). App không còn gửi bất kỳ yêu cầu nào ra ngoài thiết bị, kể cả Google Fonts. Có test kiểm tra điều này.
+- Sửa lỗi offline: máy chủ gửi `Vary: Origin` khiến file đã lưu bị coi là không khớp lúc mất mạng. Service worker giờ bỏ qua `Vary` khi tìm trong bộ nhớ.
 
 ## ✨ Star sky + chuẩn bị lên store (bản 7)
 
