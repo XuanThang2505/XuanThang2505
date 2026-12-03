@@ -61,10 +61,11 @@ function Menu({ id, stars, onPick, onClose, onSay }: { id: MenuId; stars: number
   const items: CardItem[] =
     id === 'play'
       ? [
+          // space learning first; the ocean games are a bonus at the end (they are not about space)
+          { id: 'planets', art: <PlanetBall2D id="saturn" size={art(96)} />, en: 'Planet games', vi: 'Ghép, xếp, đoán, lật thẻ', tag: '5 GAMES', cls: 'from-fuchsia-500 via-violet-600 to-indigo-900' },
           { id: 'story', art: <Cosmo size={art(110)} />, en: "Cosmo's mission", vi: story.finished ? 'Đã xong! Chơi lại nhé' : `Tìm pha lê · ${story.done}/8 💎`, tag: 'STORY', cls: 'from-sky-400 via-blue-600 to-indigo-900' },
           { id: 'rocket', art: <RocketArt design={loadRocket()} size={art(130)} flame={0.6} />, en: 'Rocket lab', vi: 'Làm tên lửa và phóng!', cls: 'from-cyan-400 via-sky-600 to-blue-900' },
-          { id: 'ocean', art: <Splash size={art(130)} />, en: "Splash's ocean", vi: 'Cá heo và lặn biển sâu', cls: 'from-teal-300 via-cyan-600 to-blue-900' },
-          { id: 'planets', art: <PlanetBall2D id="saturn" size={art(96)} />, en: 'Planet games', vi: 'Ghép, xếp, đoán, lật thẻ', tag: '5 GAMES', cls: 'from-fuchsia-500 via-violet-600 to-indigo-900' },
+          { id: 'ocean', art: <Splash size={art(130)} />, en: "Splash's ocean", vi: 'Cá heo và lặn biển sâu', tag: 'BONUS', cls: 'from-teal-300 via-cyan-600 to-blue-900' },
         ]
       : id === 'me'
         ? [

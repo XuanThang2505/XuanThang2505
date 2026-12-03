@@ -49,6 +49,8 @@ Trên iPad: mở bằng Safari → nút Chia sẻ → **Thêm vào MH chính**. 
 | SIZE COMPARE | Trái Đất (hoặc Mặt Trăng) bay tới bên cạnh để so kích thước thật |
 | Vuốt 1 ngón / chụm 2 ngón | Xoay / phóng to (đã khoá kéo lệch, không thể làm mất hành tinh) |
 | **FUN FACTS 🔍** (dưới thẻ tên) | 4 câu fact của thiên thể đang xem; chạm từng câu để nghe, hoặc **READ ALL** |
+| **🎮 PLAY** (màn Solar System, dưới bảng tên) | 4 trò ngay trên Hệ Mặt Trời: **Find it!** (nghe tên, chạm đúng hành tinh trong cảnh 3D), **Build the Solar System** (kéo hành tinh về quỹ đạo, 3 cấp: 3, 5, 8 hành tinh), **Fast and slow** (thanh trượt 🐢→🐇 làm các hành tinh quay nhanh), **Day and night** (xoay Trái Đất, ngôi nhà chuyển ngày, đêm). Nút 🪐 góc trái để về |
+| **➕ MORE** (cạnh 🎮 PLAY) | Mở các nút phụ: TIME, VS, MY AGE, MY PLANET, BEDTIME, PASSPORT |
 | **PLAY 🎮** (thanh dưới) | Menu 5 trò chơi + sổ hình dán, có đếm sao ⭐ (lưu trên máy) |
 | Giữ 🔒 2 giây | Cài đặt phụ huynh: tốc độ đọc, tự xoay, nhạc nền, đọc thêm tiếng Việt |
 
@@ -329,5 +331,7 @@ xong đọc tên + fact), Memory pairs cấp 1–2 (lật sai tự úp lại), h
 npm run build
 npm run e2e        # mở app khung iPad Pro 11 (ngang, dọc), chụp ảnh vào e2e/shots/
 ```
+
+Thêm `?fps=1` vào link app để xem số khung hình mỗi giây, khung chậm nhất và số texture ở góc trái dưới màn SPACE (đo trên iPad thật).
 
 Mỗi PR đụng `space-atlas/` chạy hai bước này trên GitHub Actions (workflow *Space Atlas CI*); ảnh nằm trong artifact `ipad-shots` của lượt chạy.
