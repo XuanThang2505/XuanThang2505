@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { openHome, openSpace, shot, watchErrors } from './helpers'
 
 test('opens home and the 3D Solar System', async ({ page }) => {

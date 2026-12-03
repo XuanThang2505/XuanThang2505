@@ -32,8 +32,12 @@ export default defineConfig({
     // The service worker saves the whole app (13 MB) for offline use on first start. That is for
     // the iPad, not for the tests: it made every test wait on GitHub's slower disks.
     serviceWorkers: 'block',
-    // software WebGL so the 3D scene draws on machines without a GPU
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] },
+    // Software WebGL so the 3D scene draws on machines without a GPU. The page itself is composited
+    // on the CPU: on GitHub's runners, compositing through the software GPU stalled every click
+    // and screenshot for up to a minute even on the 2D home screen.
+    launchOptions: {
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing', '--autoplay-policy=no-user-gesture-required'],
+    },
   },
   // Same screen size and touch as an iPad Pro 11, drawn at 1x: software WebGL at the real 2x
   // pixel density is too slow on CI runners, and the layout does not depend on it.
