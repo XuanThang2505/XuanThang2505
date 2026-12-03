@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { openHome, openSpace, shot, watchErrors } from './helpers'
 
 /** Planet names as the 3D scene's labels show them. */
