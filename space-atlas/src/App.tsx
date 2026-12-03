@@ -402,6 +402,7 @@ export default function App() {
         onPlanetTap={handlePlanetTap}
         onSelectPlanet={handleSelectPlanet}
         paused={gamesOpen || sleeping || !!explore || FULL_SCREEN_MODES.includes(homeMode)}
+        hidden={FULL_SCREEN_MODES.includes(homeMode)}
         timeScale={timeScale}
         onExtra={onExtra}
         saver={settings.saver}

@@ -46,6 +46,8 @@ export interface SolarSceneProps {
   onSelectPlanet: (id: PlanetId) => void
   /** Stop rendering (e.g. while the 2D puzzle covers the screen) to save battery */
   paused?: boolean
+  /** Covered by a full-screen game: not drawn or composited at all (the scene stays loaded). */
+  hidden?: boolean
   /** Battery saver (parent setting) */
   saver?: boolean
   /** cosmic time machine speed for the overview */
@@ -390,6 +392,8 @@ export function SolarScene(props: SolarSceneProps) {
     <Canvas
       frameloop="never"
       className="!absolute inset-0"
+      // a full-screen game covers the scene: hide it too, so the page stops compositing it
+      style={props.hidden ? { visibility: 'hidden' } : undefined}
       dpr={quality.dpr}
       camera={{ fov: 62, near: 0.05, far: 2000, position: [0, 6, 30] }}
       gl={{ antialias: false, powerPreference: 'default', stencil: false }}
