@@ -26,6 +26,26 @@ test('opens home and the 3D Solar System', async ({ page }) => {
   log('home shown')
   await shot(page, 'home')
 
+  if (process.env.CI) {
+    // diagnostics for slow CI machines: which WebGL, how many CPUs, how long the main thread is busy
+    log(
+      await page.evaluate(() => {
+        const gl = document.createElement('canvas').getContext('webgl2')
+        const ext = gl?.getExtension('WEBGL_debug_renderer_info')
+        ;(window as unknown as { __busy: number }).__busy = 0
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => ((window as unknown as { __busy: number }).__busy += e.duration))).observe({ type: 'longtask', buffered: true })
+        return `cpus=${navigator.hardwareConcurrency} gl=${ext ? gl!.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl ? 'no-info' : 'none'}`
+      }),
+    )
+    const iv = setInterval(() => {
+      page
+        .evaluate(() => `canvases=${[...document.querySelectorAll('canvas')].map((c) => `${c.clientWidth}x${c.clientHeight}`).join(',')} busy=${Math.round((window as unknown as { __busy: number }).__busy)}ms`)
+        .then((m) => log(m))
+        .catch(() => {})
+    }, 5000)
+    test.info().attach('noop', { body: '' }).catch(() => {})
+    page.once('close', () => clearInterval(iv))
+  }
   await page.getByTestId('door-space').click()
   // the 3D scene is the big WebGL canvas (other small canvases, e.g. background stars, may exist)
   await page.waitForFunction(
