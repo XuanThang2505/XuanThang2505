@@ -29,7 +29,7 @@ import { BEDTIME, OVERVIEW_LINES, type PlanetWorldId, type WorldId } from './dat
 import { myPlanet } from './worlds/stores'
 const ExploreHost = lazy(() => import('./worlds/ExploreHost'))
 const HomeGames = lazy(() => import('./home/HomeGames'))
-import type { HomeMode } from './home/modes'
+import { FULL_SCREEN_MODES, type HomeMode } from './home/modes'
 import type { FindTap } from './home/FindIt'
 import { setAudioSleeping, ensureAudio, playArrive, playBoing, playPop, playSparkle, playWhoosh, setAudioRebuiltHandler, startMusic, stopMusic, unlockAudio } from './utils/soundEffects'
 
@@ -401,7 +401,7 @@ export default function App() {
         onArrive={handleArrive}
         onPlanetTap={handlePlanetTap}
         onSelectPlanet={handleSelectPlanet}
-        paused={gamesOpen || sleeping || !!explore}
+        paused={gamesOpen || sleeping || !!explore || FULL_SCREEN_MODES.includes(homeMode)}
         timeScale={timeScale}
         onExtra={onExtra}
         saver={settings.saver}

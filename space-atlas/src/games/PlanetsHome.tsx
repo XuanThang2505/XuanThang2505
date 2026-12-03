@@ -1,8 +1,9 @@
 /**
- * Puzzle level 1 – "Put planets home" (ages 3+).
+ * Build the Solar System (ages 3+), opened from the 🎮 button of the Solar System screen.
  *
  * The Sun sits on the left with eight orbits. Each orbit shows the dark "shadow" of its planet.
- * The child drags planets from the tray into their shadows.
+ * The child drags planets from the tray into their shadows. Three levels: 3 planets, then 5,
+ * then all 8; the planets not in the level already sit at home, so the system always looks whole.
  *
  * Kid rules: no losing, no timer, no reading needed (everything is spoken), big pieces that
  * snap in when dropped close, pieces can never leave the screen, and a wrong drop simply
@@ -28,6 +29,19 @@ const SIZE: Record<Pid, number> = {
   uranus: 0.11,
   neptune: 0.105,
 }
+/** Planets the child places in each level; the others start at home. */
+export const BUILD_LEVELS: Pid[][] = [
+  ['earth', 'mars', 'jupiter'],
+  ['venus', 'earth', 'mars', 'jupiter', 'saturn'],
+  ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
+]
+/** Everything outside the level is already home. */
+function startPlaced(level: number): Partial<Record<Pid, boolean>> {
+  const out: Partial<Record<Pid, boolean>> = {}
+  for (const id of PLANET_ORDER as Pid[]) if (!BUILD_LEVELS[level].includes(id)) out[id] = true
+  return out
+}
+
 /** Vertical spread of the shadows along their orbits (-1 top … 1 bottom). */
 const SPREAD = [-0.55, 0.6, -0.85, 0.35, -0.6, 0.75, -0.35, 0.5]
 
@@ -57,7 +71,7 @@ export function PlanetsHome({
 }: {
   onExit: (to3D: boolean) => void
   onSay: (en: string, vi?: string) => void
-  /** called once per finished round (the hub gives 3 stars) */
+  /** called once per finished level */
   onWin?: () => void
 }) {
   const { w, h, compact, portrait } = useLayout()
@@ -67,13 +81,15 @@ export function PlanetsHome({
   const minPiece = compact ? 48 : 40
   const pieceSize = useCallback((id: Pid) => Math.max(SIZE[id] * unit, minPiece), [unit, minPiece])
   const [round, setRound] = useState(0)
-  const [placed, setPlaced] = useState<Partial<Record<Pid, boolean>>>({})
+  const [level, setLevel] = useState(0)
+  const [placed, setPlaced] = useState<Partial<Record<Pid, boolean>>>(() => startPlaced(0))
   const [drag, setDrag] = useState<Drag | null>(null)
   const [wrongId, setWrongId] = useState<Pid | null>(null)
   const [hintId, setHintId] = useState<Pid | null>(null)
   const praiseIdx = useRef(0)
   const lastAction = useRef(performance.now())
   const ids = PLANET_ORDER as Pid[]
+  const active = BUILD_LEVELS[level]
   const done = ids.every((id) => placed[id])
 
   // ---------------------------------------------------------------- layout (pixels)
@@ -121,7 +137,7 @@ export function PlanetsHome({
   }, [w, h, ids, portrait, compact, pieceSize])
 
   // a new shuffle every round
-  const trayOrder = useMemo(() => shuffled(ids), [round, ids])
+  const trayOrder = useMemo(() => shuffled(active), [round, active])
   // one row if it fits, otherwise two (phones held upright)
   const trayRows = useMemo(() => {
     const need = trayOrder.reduce((a, id) => a + pieceSize(id) * (id === 'saturn' ? 2.15 : 1), 0) + 8 * (trayOrder.length + 1)
@@ -227,11 +243,13 @@ export function PlanetsHome({
     [drag, layout, unit, ids, placed, onSay],
   )
 
-  const restart = () => {
+  const goLevel = (n: number) => {
     playPop()
-    setPlaced({})
+    setLevel(n)
+    setPlaced(startPlaced(n))
     setRound((r) => r + 1)
   }
+  const last = level === BUILD_LEVELS.length - 1
 
   // ---------------------------------------------------------------- render
   const { sun, sunR, slots, trayTop, trayH } = layout
@@ -332,7 +350,7 @@ export function PlanetsHome({
             }}
           >
             <PlanetBall2D id={id} size={size} />
-            {placed[id] && !done && (
+            {placed[id] && !done && active.includes(id) && (
               <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-slate-900/70 px-2 text-xs font-extrabold text-white">
                 {PLANET_MAP[id].englishName}
               </span>
@@ -359,7 +377,9 @@ export function PlanetsHome({
       <div className={`flex items-center rounded-3xl border border-white/10 bg-slate-900/90 ${compact ? 'gap-2 px-2.5 py-1' : 'gap-3 px-4 py-2'}`}>
         <span className={compact ? 'text-2xl' : 'text-3xl'}>🧩</span>
         <div className="leading-tight">
-          <div className={`font-extrabold tracking-wide text-white ${compact ? 'text-sm' : 'text-xl'}`}>PUT PLANETS HOME</div>
+          <div className={`font-extrabold tracking-wide text-white ${compact ? 'text-sm' : 'text-xl'}`}>
+            BUILD THE SOLAR SYSTEM <span data-testid="build-level" className="text-amber-300">{'★'.repeat(level + 1)}{'☆'.repeat(BUILD_LEVELS.length - level - 1)}</span>
+          </div>
           {!(compact && portrait) && <div className={`font-semibold text-slate-300 ${compact ? 'text-[11px]' : 'text-sm'}`}>{PUZZLE_LINES.start.vi}</div>}
         </div>
         <button
@@ -377,10 +397,11 @@ export function PlanetsHome({
       {done && (
         <div className="absolute inset-x-0 flex items-center justify-center gap-3" style={{ top: trayTop, height: trayH }}>
           <button
-            onClick={restart}
+            data-testid={last ? 'build-again' : 'build-next'}
+            onClick={() => goLevel(last ? 0 : level + 1)}
             className={`animate-word-pop rounded-full bg-gradient-to-r from-emerald-400 to-sky-500 font-black text-white shadow-xl active:scale-95 ${compact ? 'px-5 py-2.5 text-lg' : 'px-8 py-4 text-2xl'}`}
           >
-            🔄 AGAIN
+            {last ? '🔄 AGAIN' : '▶ NEXT'}
           </button>
           <button
             onClick={() => onExit(true)}
