@@ -15,6 +15,7 @@ import { CompanionBody, PlanetMesh, SUN_DIR, type ActiveEffect } from './PlanetM
 import { overviewFit, SolarSystem } from './SolarSystem'
 import { Starfield } from './Starfield'
 import { allProcedural, subscribeProcedural } from '../utils/textures'
+import { FPS_PROBE, FpsProbe } from '../dev/FpsProbe'
 
 /** Upload procedural textures to the GPU as soon as the worker delivers them (no hitch later). */
 function TextureWarmup() {
@@ -394,6 +395,7 @@ export function SolarScene(props: SolarSceneProps) {
       gl={{ antialias: false, powerPreference: 'default', stencil: false }}
     >
       <FrameLimiter paused={props.paused} fps={props.saver ? 24 : FPS} onSlow={onSlow} />
+      {FPS_PROBE && <FpsProbe />}
       <color attach="background" args={['#050818']} />
       <Suspense fallback={null}>
         <SceneContent {...props} />

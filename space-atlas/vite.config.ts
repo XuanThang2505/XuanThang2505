@@ -37,4 +37,20 @@ function precacheList() {
 export default defineConfig({
   plugins: [react(), precacheList()],
   base: './',
+  build: {
+    // three.js alone is ~690 kB; it is loaded lazily and cached, so the warning is only noise
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        // React changes far less often than the app: in its own file it stays cached on the iPad
+        // (service worker) when an update only touches the app's code. three.js already gets its
+        // own lazy chunk; naming it here would make the first screen preload it (rollup moves
+        // shared helpers into manual chunks), so it is left to rollup.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react'
+        },
+      },
+    },
+  },
 })
