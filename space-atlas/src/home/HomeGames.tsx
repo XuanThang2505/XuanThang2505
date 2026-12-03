@@ -6,6 +6,8 @@ import type { Say } from '../games/ui'
 import { FindIt, type FindTap } from './FindIt'
 import { GamePicker } from './GamePicker'
 import { PlanetsHome } from '../games/PlanetsHome'
+import { SpeedDial } from './SpeedDial'
+import { DayNight } from './DayNight'
 import type { HomeMode } from './modes'
 
 export default function HomeGames({
@@ -17,6 +19,8 @@ export default function HomeGames({
   onExit,
   onSay,
   onStar,
+  timeScale,
+  onTimeScale,
 }: {
   picker: boolean
   mode: HomeMode
@@ -33,6 +37,8 @@ export default function HomeGames({
     <>
       {mode === 'find' && <FindIt tap={findTap} onSay={onSay} onStar={onStar} onExit={onExit} />}
       {mode === 'build' && <PlanetsHome onExit={onExit} onSay={onSay} onWin={onStar} />}
+      {mode === 'speed' && <SpeedDial timeScale={timeScale} onTimeScale={onTimeScale} onSay={onSay} onExit={onExit} />}
+      {mode === 'daynight' && <DayNight onSay={onSay} onExit={onExit} onStar={onStar} />}
       {picker && <GamePicker onPick={onPick} onClose={onClosePicker} onSay={onSay} />}
     </>
   )

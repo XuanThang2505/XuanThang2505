@@ -215,10 +215,15 @@ export function PlanetsHome({
   const onUp = useCallback(
     (e: React.PointerEvent) => {
       if (!drag || e.pointerId !== drag.pointerId) return
-      const { id, x, y } = drag
+      // Drop where the finger lifts, not where the last drawn frame put the piece: on a busy
+      // device several moves can arrive before React redraws, and a quick flick then landed short.
+      const { id } = drag
+      const x = clampX(e.clientX)
+      const y = clampY(e.clientY)
+      const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8
       setDrag(null)
       lastAction.current = performance.now()
-      if (!drag.moved) return
+      if (!moved) return
       const slot = layout.slots[id]
       const snap = Math.max(unit * 0.11, slot.size * 0.9, 40)
       if (Math.hypot(x - slot.x, y - slot.y) < snap) {
@@ -240,7 +245,7 @@ export function PlanetsHome({
         onSay(PUZZLE_LINES.tryAgain.en, PUZZLE_LINES.tryAgain.vi)
       }
     },
-    [drag, layout, unit, ids, placed, onSay],
+    [drag, layout, unit, ids, placed, onSay, w, h],
   )
 
   const goLevel = (n: number) => {

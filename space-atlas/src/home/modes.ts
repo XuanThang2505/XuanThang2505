@@ -8,4 +8,4 @@ export type HomeMode = 'free' | 'find' | 'build' | 'speed' | 'daynight'
 export const EASY_PLANETS = ['earth', 'mars', 'jupiter', 'saturn'] as const
 
 /** Games already built, in menu order (the picker shows only these). */
-export const READY_MODES: Exclude<HomeMode, 'free'>[] = ['find', 'build']
+export const READY_MODES: Exclude<HomeMode, 'free'>[] = ['find', 'build', 'speed', 'daynight']
