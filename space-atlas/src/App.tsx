@@ -28,6 +28,9 @@ import type { Explore, ExploreKind } from './worlds/ExploreHost'
 import { BEDTIME, OVERVIEW_LINES, type PlanetWorldId, type WorldId } from './data/worldsData'
 import { myPlanet } from './worlds/stores'
 const ExploreHost = lazy(() => import('./worlds/ExploreHost'))
+const HomeGames = lazy(() => import('./home/HomeGames'))
+import type { HomeMode } from './home/modes'
+import type { FindTap } from './home/FindIt'
 import { setAudioSleeping, ensureAudio, playArrive, playBoing, playPop, playSparkle, playWhoosh, setAudioRebuiltHandler, startMusic, stopMusic, unlockAudio } from './utils/soundEffects'
 
 export interface Settings {
@@ -63,6 +66,12 @@ export default function App() {
   const [door, setDoor] = useState<Door | 'home'>('home')
   const gamesOpen = door === 'play' || door === 'me'
   const [explore, setExplore] = useState<Explore | null>(null)
+  // the 🎮 games of the Solar System screen: picker open?, which game, the last planet tapped
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [homeMode, setHomeMode] = useState<HomeMode>('free')
+  const [findTap, setFindTap] = useState<FindTap | null>(null)
+  const homeModeRef = useRef(homeMode)
+  homeModeRef.current = homeMode
   const layout = useLayout()
   const [timeScale, setTimeScale] = useState(1)
   const [bedtime, setBedtime] = useState(false)
@@ -167,6 +176,11 @@ export default function App() {
   const fromBack = useRef(false)
   const handleSelectPlanet = useCallback(
     (id: ViewId) => {
+      // Find it!: a tap on a planet answers the question instead of flying there
+      if (homeModeRef.current === 'find') {
+        if (id !== 'system') setFindTap({ id, key: Date.now() })
+        return
+      }
       if (id === planetId) {
         playPop()
         setBounce((b) => b + 1)
@@ -245,7 +259,28 @@ export default function App() {
     setCompareOn(false)
     setBedtime(false)
     setTimeScale(1)
+    setPickerOpen(false)
+    setHomeMode('free')
     setDoor('home')
+  }, [])
+  const openPicker = useCallback(() => {
+    stopSpeaking()
+    setPickerOpen(true)
+  }, [])
+  const startMode = useCallback((m: HomeMode) => {
+    stopSpeaking()
+    setPickerOpen(false)
+    setEffect(null)
+    setActiveWord(null)
+    setCompareOn(false)
+    setTimeScale(1)
+    setFindTap(null)
+    setHomeMode(m)
+  }, [])
+  const exitMode = useCallback(() => {
+    stopSpeaking()
+    setTimeScale(1)
+    setHomeMode('free')
   }, [])
   const openDoor = useCallback((d: Door) => {
     stopSpeaking()
@@ -349,6 +384,7 @@ export default function App() {
       onAR={openAR}
       onWhy={() => planetId !== 'system' && openExplore({ kind: 'why', id: planetId })}
       onVS={() => openExplore({ kind: 'vs', id: planetId === 'system' || planetId === 'sun' ? undefined : planetId })}
+      onGames={openPicker}
     />
   )
 
@@ -416,7 +452,24 @@ export default function App() {
         </div>
       )}
 
-      {started && door === 'space' && !explore && !bedtime && (
+      {started && door === 'space' && (pickerOpen || homeMode !== 'free') && (
+        <Suspense fallback={null}>
+          <HomeGames
+            picker={pickerOpen}
+            mode={homeMode}
+            findTap={findTap}
+            onPick={startMode}
+            onClosePicker={() => setPickerOpen(false)}
+            onExit={exitMode}
+            onSay={say}
+            onStar={addStar}
+            timeScale={timeScale}
+            onTimeScale={setTimeScale}
+          />
+        </Suspense>
+      )}
+
+      {started && door === 'space' && !explore && !bedtime && homeMode === 'free' && (
         <IPadHUD
           planet={planet}
           currentId={planetId}
