@@ -1,0 +1,43 @@
+# Checks every pull request that touches space-atlas/: the app must build, and the iPad smoke
+# test must open the welcome screen, the home screen and the 3D Solar System without errors.
+# Screenshots of each step (iPad Pro 11, landscape and portrait) are kept as the "ipad-shots" artifact.
+name: Space Atlas CI
+
+on:
+  pull_request:
+    paths: ['space-atlas/**', '.github/workflows/space-atlas-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: space-atlas-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: space-atlas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: space-atlas/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --trace off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipad-shots
+          path: |
+            space-atlas/e2e/shots/
+            space-atlas/e2e/report/
+          if-no-files-found: ignore

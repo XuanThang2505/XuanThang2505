@@ -322,3 +322,12 @@ thả ra chỗ trống tự về khay, cả 8 hành tinh tự hút vào nhà, "Y
 Test các trò mới: Which planet? (đúng/sai, cộng sao), Line up!, Planet jigsaw cấp 1–3 (thả sai ô "Try again!",
 xong đọc tên + fact), Memory pairs cấp 1–2 (lật sai tự úp lại), hình dán mở khi đủ 3 ⭐ và chỉ chúc mừng sau khi
 đọc xong câu fact, chạm hình dán đọc tên, sao được lưu sau khi tải lại trang.
+
+## Kiểm tra tự động
+
+```bash
+npm run build
+npm run e2e        # mở app khung iPad Pro 11 (ngang, dọc), chụp ảnh vào e2e/shots/
+```
+
+Mỗi PR đụng `space-atlas/` chạy hai bước này trên GitHub Actions (workflow *Space Atlas CI*); ảnh nằm trong artifact `ipad-shots` của lượt chạy.
