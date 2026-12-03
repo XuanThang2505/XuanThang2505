@@ -12,8 +12,22 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'e2e/report' }]] : 'list',
+  globalTimeout: process.env.CI ? 12 * 60_000 : undefined,
   use: {
     baseURL: 'http://localhost:4173/',
+    // On CI the app starts in battery-saver mode (the parents' setting: 1x resolution, no glow,
+    // 24 fps) with music off, so software WebGL keeps up. On the iPad nothing changes.
+    storageState: process.env.CI
+      ? {
+          cookies: [],
+          origins: [
+            {
+              origin: 'http://localhost:4173',
+              localStorage: [{ name: 'space-atlas-settings', value: JSON.stringify({ saver: true, music: false }) }],
+            },
+          ],
+        }
+      : undefined,
     trace: 'off',
     // software WebGL so the 3D scene draws on machines without a GPU
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] },
