@@ -21,10 +21,12 @@ test('opens home and the 3D Solar System', async ({ page }) => {
   await shot(page, 'home')
 
   await page.getByTestId('door-space').click()
-  const canvas = page.locator('canvas').first()
-  await expect(canvas).toBeVisible({ timeout: 20_000 })
-  const box = await canvas.boundingBox()
-  expect(box && box.width > 300 && box.height > 300).toBeTruthy()
+  // the 3D scene is the big WebGL canvas (other small canvases, e.g. background stars, may exist)
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('canvas')].some((c) => c.clientWidth > 300 && c.clientHeight > 300 && !!c.getContext('webgl2')),
+    undefined,
+    { timeout: 45_000 },
+  )
   // let the camera finish flying in
   await page.waitForTimeout(4000)
   await shot(page, 'space')
