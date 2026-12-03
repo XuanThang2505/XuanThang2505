@@ -12,7 +12,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'e2e/report' }]] : 'list',
-  globalTimeout: process.env.CI ? 12 * 60_000 : undefined,
+  globalTimeout: process.env.CI ? 18 * 60_000 : undefined,
   use: {
     baseURL: 'http://localhost:4173/',
     // On CI the app starts in battery-saver mode (the parents' setting: 1x resolution, no glow,
@@ -43,7 +43,13 @@ export default defineConfig({
   // pixel density is too slow on CI runners, and the layout does not depend on it.
   projects: [
     { name: 'ipad-landscape', use: { ...devices['iPad Pro 11 landscape'], deviceScaleFactor: 1, browserName: 'chromium' } },
-    { name: 'ipad-portrait', use: { ...devices['iPad Pro 11'], deviceScaleFactor: 1, browserName: 'chromium' } },
+    // On CI the upright iPad only opens the app and the 3D scene: the games are the same in both
+    // directions, and running them twice in software WebGL doubles a 10-minute job.
+    {
+      name: 'ipad-portrait',
+      use: { ...devices['iPad Pro 11'], deviceScaleFactor: 1, browserName: 'chromium' },
+      ...(process.env.CI ? { testMatch: /smoke\.spec\.ts/ } : {}),
+    },
   ],
   webServer: {
     command: 'npx vite preview --port 4173 --strictPort',

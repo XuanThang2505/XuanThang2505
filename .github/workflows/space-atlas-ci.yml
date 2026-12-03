@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build-and-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: space-atlas
@@ -35,7 +35,7 @@ jobs:
       - run: npm run e2e -- --trace off --reporter=line
         env:
           DEBUG: pw:browser
-        timeout-minutes: 10
+        timeout-minutes: 20
       - name: Show what the failed tests saw
         if: failure()
         run: |

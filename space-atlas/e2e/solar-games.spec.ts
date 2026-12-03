@@ -80,6 +80,8 @@ async function center(page: Page, selector: string) {
 }
 
 test('Build the Solar System: level 1 has three planets, a wrong drop floats back', async ({ page }) => {
+  // dragging redraws the game on every step: slow in software WebGL on CI
+  test.slow(!!process.env.CI)
   const errors = watchErrors(page)
   await openHome(page)
   await openSpace(page)
@@ -133,6 +135,8 @@ test('Fast and slow: the slider speeds up the planets and leaving resets the spe
 })
 
 test('Day and night: spinning the Earth turns the house to night and back to day', async ({ page }) => {
+  // dragging redraws the game on every step: slow in software WebGL on CI
+  test.slow(!!process.env.CI)
   const errors = watchErrors(page)
   await openHome(page)
   await openSpace(page)
@@ -154,9 +158,9 @@ test('Day and night: spinning the Earth turns the house to night and back to day
   await page.mouse.up()
   await expect(sim).toHaveAttribute('data-night', 'yes')
   await shot(page, 'night')
-  // SPIN turns a whole day: night → day → night
+  // SPIN turns a whole day in 6 seconds: night → day → night (slow CI frames need more room)
   await page.getByTestId('spin').click()
-  await expect(sim).toHaveAttribute('data-night', 'no', { timeout: 6000 })
+  await expect(sim).toHaveAttribute('data-night', 'no', { timeout: 15_000 })
   await page.getByTestId('mode-exit').click()
   await expect(page.getByTestId('dock')).toBeVisible()
   expect(errors).toEqual([])
