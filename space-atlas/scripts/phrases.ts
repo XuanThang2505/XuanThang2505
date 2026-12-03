@@ -11,6 +11,7 @@ import { worldTexts } from '../src/data/worldsData'
 import { ME_LINES, ME_WORDS } from '../src/data/meData'
 import { skyTexts } from '../src/data/skyData'
 import { homeTexts } from '../src/data/homeData'
+import { homeGameTexts } from '../src/home/homeLines'
 import { slugify } from '../src/utils/slug'
 
 const texts = new Set<string>()
@@ -45,6 +46,8 @@ Object.values(ME_LINES).forEach((l) => texts.add(l.en))
 ME_WORDS.forEach((w) => texts.add(w + '!'))
 skyTexts().en.forEach((t) => texts.add(t))
 homeTexts().en.forEach((t) => texts.add(t))
+// names in Title case so the voice reads them as words (the slug is the same)
+homeGameTexts(PLANETS.filter((p) => p.id !== 'sun').map((p) => p.englishName[0] + p.englishName.slice(1).toLowerCase())).forEach((t) => texts.add(t))
 
 const seen = new Map<string, string>()
 for (const t of texts) if (!seen.has(slugify(t))) seen.set(slugify(t), t)

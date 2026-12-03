@@ -6,7 +6,8 @@ Pre-record every English text with a natural American voice (Kokoro af_heart, Ap
     npx tsx scripts/phrases.ts > phrases.json
     python scripts/make_voice.py phrases.json public/audio/en --model kokoro-v1.0.int8.onnx --voices voices-v1.0.bin
 
-Writes <slug>.mp3 files plus manifest.json. Needs ffmpeg.
+Writes <slug>.mp3 files plus manifest.json. Needs ffmpeg. Add --only-new to record just the lines
+that have no clip yet.
 """
 import argparse, json, os, subprocess, tempfile
 import numpy as np
@@ -19,12 +20,13 @@ ap.add_argument("out")
 ap.add_argument("--model", required=True)
 ap.add_argument("--voices", required=True)
 ap.add_argument("--voice", default="af_heart")
+ap.add_argument("--only-new", action="store_true", help="record only lines that have no clip yet")
 args = ap.parse_args()
 
 kokoro = Kokoro(args.model, args.voices)
 items = json.load(open(args.phrases))
 os.makedirs(args.out, exist_ok=True)
-# keep clips that are already there (lets you record only the new lines)
+# keep clips that are already there; with --only-new, lines that have one are skipped
 manifest_path = os.path.join(args.out, "manifest.json")
 manifest = json.load(open(manifest_path)).get("clips", {}) if os.path.exists(manifest_path) else {}
 
@@ -59,6 +61,8 @@ FIX_PH = {
 }
 
 for it in items:
+    if args.only_new and it["slug"] in manifest:
+        continue
     text = tts_text(it["text"])
     single = len(text.split()) <= 2
     # espeak gives some British vowels; force General American r-coloured "ur" (Earth, Mercury, Saturn)

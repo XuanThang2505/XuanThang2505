@@ -1,6 +1,6 @@
 /**
  * Everything the four Solar System games say: short English for the child, Vietnamese subtitle.
- * Lines without a recorded clip in public/audio/en/ are read by the device's own English voice.
+ * Each line has a recorded clip in public/audio/en/ (see scripts/phrases.ts and scripts/make_voice.py --only-new).
  */
 export const HOME_LINES = {
   pick: { en: "Let's play! Pick a game.", vi: 'Mình chơi nhé! Chọn một trò.' },
@@ -32,3 +32,19 @@ export const HOME_LINES = {
     why: { en: 'The Earth spins. When we face the Sun, it is day.', vi: 'Trái Đất quay. Phía nhìn về Mặt Trời là ban ngày.' },
   },
 } as const
+
+/** Every English line above, for scripts/phrases.ts (pre-recorded clips). */
+export function homeGameTexts(planets: readonly string[]): string[] {
+  const out: string[] = [HOME_LINES.pick.en]
+  const walk = (v: unknown) => {
+    if (typeof v !== 'object' || v === null) return
+    if ('en' in v && typeof (v as { en: unknown }).en === 'string') out.push((v as { en: string }).en)
+    else Object.values(v).forEach(walk)
+  }
+  walk(HOME_LINES)
+  for (const p of planets) {
+    out.push(HOME_LINES.find.ask(p).en)
+    for (const q of planets) if (q !== p) out.push(HOME_LINES.find.no(q, p).en)
+  }
+  return out
+}
