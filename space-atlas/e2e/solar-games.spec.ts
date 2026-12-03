@@ -106,3 +106,57 @@ test('Build the Solar System: level 1 has three planets, a wrong drop floats bac
   await expect(page.getByTestId('dock')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('Fast and slow: the slider speeds up the planets and leaving resets the speed', async ({ page }) => {
+  const errors = watchErrors(page)
+  await openHome(page)
+  await openSpace(page)
+  await openPicker(page)
+  await page.getByTestId('pick-speed').click()
+  const dial = page.getByTestId('speed-dial')
+  await expect(dial).toHaveAttribute('data-speed', '1')
+  await page.getByTestId('speed-fast').click()
+  await expect(dial).toHaveAttribute('data-speed', '25')
+  // dragging along the track picks the nearest stop
+  const track = (await page.getByTestId('speed-track').boundingBox())!
+  await drag(page, { x: track.x + track.width - 2, y: track.y + track.height / 2 }, { x: track.x + track.width * 0.5, y: track.y + track.height / 2 })
+  await expect(dial).toHaveAttribute('data-speed', '6')
+  await page.getByTestId('speed-fast').click()
+  await page.waitForTimeout(1500)
+  await shot(page, 'speed-fast')
+  await page.getByTestId('mode-exit').click()
+  await expect(page.getByTestId('dock')).toBeVisible()
+  // back in the free view the time machine is off again (its button shows only when it runs)
+  await expect(page.getByTestId('ex-time')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('Day and night: spinning the Earth turns the house to night and back to day', async ({ page }) => {
+  const errors = watchErrors(page)
+  await openHome(page)
+  await openSpace(page)
+  await openPicker(page)
+  await page.getByTestId('pick-daynight').click()
+  const sim = page.getByTestId('day-night')
+  await expect(sim).toHaveAttribute('data-night', 'no')
+  await shot(page, 'day')
+  // finger on the left edge of the Earth, swept over the top to the right edge: half a turn
+  const e = (await page.getByTestId('earth').boundingBox())!
+  const c = { x: e.x + e.width / 2, y: e.y + e.height / 2 }
+  const r = e.width * 0.4
+  await page.mouse.move(c.x - r, c.y)
+  await page.mouse.down()
+  for (let i = 1; i <= 12; i++) {
+    const a = Math.PI + (Math.PI * i) / 12
+    await page.mouse.move(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r)
+  }
+  await page.mouse.up()
+  await expect(sim).toHaveAttribute('data-night', 'yes')
+  await shot(page, 'night')
+  // SPIN turns a whole day: night → day → night
+  await page.getByTestId('spin').click()
+  await expect(sim).toHaveAttribute('data-night', 'no', { timeout: 6000 })
+  await page.getByTestId('mode-exit').click()
+  await expect(page.getByTestId('dock')).toBeVisible()
+  expect(errors).toEqual([])
+})
