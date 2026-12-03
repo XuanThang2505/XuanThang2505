@@ -66,3 +66,44 @@ test('Find it! round: wrong tap is forgiven, five right taps finish', async ({ p
   await expect(page.getByTestId('dock')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+/** Drags a tray piece onto a spot, in small steps like a finger. */
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  for (let i = 1; i <= 8; i++) await page.mouse.move(from.x + ((to.x - from.x) * i) / 8, from.y + ((to.y - from.y) * i) / 8)
+  await page.mouse.up()
+}
+async function center(page: Page, selector: string) {
+  const b = (await page.locator(selector).first().boundingBox())!
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+}
+
+test('Build the Solar System: level 1 has three planets, a wrong drop floats back', async ({ page }) => {
+  const errors = watchErrors(page)
+  await openHome(page)
+  await openSpace(page)
+  await openPicker(page)
+  await page.getByTestId('pick-build').click()
+  await expect(page.getByTestId('build-level')).toHaveText('★☆☆')
+  // wait for the tray pieces to settle
+  await page.waitForTimeout(800)
+  await shot(page, 'build-start')
+
+  // Mars dropped on Jupiter's home is refused
+  await drag(page, await center(page, '[data-piece="mars"]'), await center(page, '[data-slot="jupiter"]'))
+  await expect(page.getByTestId('build-next')).toHaveCount(0)
+
+  for (const id of ['earth', 'mars', 'jupiter']) {
+    await page.waitForTimeout(600)
+    await drag(page, await center(page, `[data-piece="${id}"]`), await center(page, `[data-slot="${id}"]`))
+  }
+  await expect(page.getByTestId('build-next')).toBeVisible()
+  await shot(page, 'build-done')
+  await page.getByTestId('build-next').click()
+  await expect(page.getByTestId('build-level')).toHaveText('★★☆')
+
+  await page.getByTestId('back').click()
+  await expect(page.getByTestId('dock')).toBeVisible()
+  expect(errors).toEqual([])
+})

@@ -5,6 +5,7 @@
 import type { Say } from '../games/ui'
 import { FindIt, type FindTap } from './FindIt'
 import { GamePicker } from './GamePicker'
+import { PlanetsHome } from '../games/PlanetsHome'
 import type { HomeMode } from './modes'
 
 export default function HomeGames({
@@ -31,6 +32,7 @@ export default function HomeGames({
   return (
     <>
       {mode === 'find' && <FindIt tap={findTap} onSay={onSay} onStar={onStar} onExit={onExit} />}
+      {mode === 'build' && <PlanetsHome onExit={onExit} onSay={onSay} onWin={onStar} />}
       {picker && <GamePicker onPick={onPick} onClose={onClosePicker} onSay={onSay} />}
     </>
   )

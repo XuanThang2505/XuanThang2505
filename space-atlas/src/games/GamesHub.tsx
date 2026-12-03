@@ -1,7 +1,7 @@
 /**
  * PLAY menu and the voice-led games. Stars earned are saved on the device.
  *
- *  - Put planets home (3+): drag planets onto their shadows       → PlanetsHome.tsx
+ *  - Build the Solar System (3+): drag planets onto their orbits, 3 levels → PlanetsHome.tsx
  *  - Which planet? (4+): hear a question, tap one of 3 planets
  *  - Line up! (4+): tap the 8 planets in order from the Sun
  *
@@ -80,7 +80,7 @@ function Menu({ id, stars, onPick, onClose, onSay }: { id: MenuId; stars: number
               { id: 'sea', art: <Pic e="🤿" />, en: 'Deep sea dive', vi: 'Lặn tìm 14 con vật biển', cls: 'from-blue-400 via-indigo-700 to-slate-900' },
             ]
           : [
-              { id: 'home', art: <Pic e="🧩" />, en: 'Planets home', vi: 'Kéo hành tinh về nhà', tag: '3+', cls: 'from-fuchsia-500 to-indigo-700' },
+              { id: 'home', art: <Pic e="🧩" />, en: 'Build the Solar System', vi: 'Xếp hệ Mặt Trời, 3 cấp', tag: '3+', cls: 'from-fuchsia-500 to-indigo-700' },
               { id: 'quiz', art: <Pic e="🎯" />, en: 'Which planet?', vi: 'Nghe và chọn', tag: '4+', cls: 'from-amber-400 to-orange-700' },
               { id: 'order', art: <Pic e="🔢" />, en: 'Line up!', vi: 'Xếp theo thứ tự', tag: '4+', cls: 'from-emerald-400 to-teal-700' },
               { id: 'jigsaw', art: <Pic e="🖼️" />, en: 'Jigsaw', vi: 'Ghép ảnh hành tinh', tag: '4+', cls: 'from-sky-400 to-blue-800' },
@@ -379,7 +379,7 @@ export function GamesHub({
   // BACK goes one step up: game → its group → PLAY / ME → home
   const back = () => go(OCEAN.includes(game) ? 'ocean' : PLANET_GAMES.includes(game) ? 'planets' : 'menu')
   let screen: React.ReactNode
-  if (game === 'home') screen = <PlanetsHome onExit={(to3D) => (to3D ? onClose(true) : back())} onSay={onSay} onWin={() => [0, 1, 2].forEach(onStar)} />
+  if (game === 'home') screen = <PlanetsHome onExit={(to3D) => (to3D ? onClose(true) : back())} onSay={onSay} onWin={onStar} />
   else if (game === 'quiz') screen = <Quiz stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'order') screen = <LineUp stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'jigsaw') screen = <PlanetJigsaw stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
