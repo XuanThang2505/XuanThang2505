@@ -8,16 +8,22 @@ async function shot(page: Page, name: string) {
 test('opens home and the 3D Solar System', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
+  // on CI, show the app's own warnings and how long each step took
+  const t0 = Date.now()
+  const log = (m: string) => process.env.CI && console.log(`[${test.info().project.name} +${((Date.now() - t0) / 1000).toFixed(1)}s] ${m}`)
+  page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && log(`console ${m.type()}: ${m.text().slice(0, 300)}`))
 
   await page.goto('./')
   const start = page.getByRole('button', { name: /TAP TO FLY/ })
   await expect(start).toBeVisible({ timeout: 15_000 })
+  log('welcome shown')
   await shot(page, 'welcome')
 
   // the button gently "breathes" (scale animation), so it is never "stable" for Playwright
   await start.click({ force: true })
   await expect(page.getByTestId('home')).toBeVisible({ timeout: 15_000 })
   for (const d of ['space', 'stars', 'play', 'me']) await expect(page.getByTestId(`door-${d}`)).toBeVisible()
+  log('home shown')
   await shot(page, 'home')
 
   await page.getByTestId('door-space').click()
@@ -29,6 +35,7 @@ test('opens home and the 3D Solar System', async ({ page }) => {
   )
   // let the camera finish flying in
   await page.waitForTimeout(4000)
+  log('space shown')
   await shot(page, 'space')
 
   expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])

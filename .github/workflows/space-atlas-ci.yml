@@ -32,8 +32,14 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e -- --trace off
+      - run: npm run e2e -- --trace off --reporter=line
+        env:
+          DEBUG: pw:browser
         timeout-minutes: 10
+      - name: Show what the failed tests saw
+        if: failure()
+        run: |
+          for f in e2e/results/*/error-context.md; do [ -f "$f" ] && { echo "=== $f"; head -c 6000 "$f"; echo; }; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
