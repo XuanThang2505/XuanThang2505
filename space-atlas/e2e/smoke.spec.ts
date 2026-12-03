@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 /** Screenshots go to e2e/shots/<project>-<name>.png: the picture proof attached to each PR. */
 async function shot(page: Page, name: string) {
