@@ -29,6 +29,9 @@ export default defineConfig({
         }
       : undefined,
     trace: 'off',
+    // The service worker saves the whole app (13 MB) for offline use on first start. That is for
+    // the iPad, not for the tests: it made every test wait on GitHub's slower disks.
+    serviceWorkers: 'block',
     // software WebGL so the 3D scene draws on machines without a GPU
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] },
   },
