@@ -106,24 +106,33 @@ export async function preloadVoiceClips(texts: string[]) {
   }
 }
 
-function playBuffer(buf: AudioBuffer, rate?: number): Promise<void> {
-  const ctx = getAudioContext()
-  if (!ctx) return Promise.resolve()
+/**
+ * Play a decoded clip. Resolves true when it played to the end, false when the sound engine is
+ * asleep and iOS would not wake it outside a tap: the caller then speaks with the iPad's voice,
+ * so the child always hears the word.
+ */
+async function playBuffer(buf: AudioBuffer, rate?: number, onStart?: () => void): Promise<boolean> {
+  let ctx = getAudioContext()
+  if (ctx && ctx.state !== 'running') {
+    await ensureAudio()
+    ctx = getAudioContext() // may be a new engine if iOS had killed the old one
+  }
+  if (!ctx || ctx.state !== 'running') return false
+  const c = ctx
   return new Promise((resolve) => {
-    const src = ctx.createBufferSource()
+    const src = c.createBufferSource()
     src.buffer = buf
     src.playbackRate.value = rate ?? CLIP_RATE[currentRate]
-    const g = ctx.createGain()
+    const g = c.createGain()
     g.gain.value = 1
-    src.connect(g).connect(ctx.destination)
+    src.connect(g).connect(c.destination)
     src.onended = () => {
       if (currentSource === src) currentSource = null
-      resolve()
+      resolve(true)
     }
     currentSource = src
-    // wake the engine first if iOS put it to sleep, then play
-    if (ctx.state === 'running') src.start()
-    else void ensureAudio().then(() => src.start())
+    onStart?.()
+    src.start()
   })
 }
 
@@ -260,6 +269,11 @@ export function stopSpeaking() {
   }
 }
 
+/** Play a clip; false if the sound engine could not be woken (the caller uses the iPad's voice). */
+async function playClip(text: string, buf: AudioBuffer, rate?: number) {
+  return playBuffer(buf, rate, () => log(text, 'clip'))
+}
+
 /** Speak an English word or short phrase (or Vietnamese with lang 'vi'). */
 export async function speak(text: string, opts: { lang?: 'en' | 'vi'; interrupt?: boolean } = {}) {
   const lang = opts.lang ?? 'en'
@@ -271,25 +285,19 @@ export async function speak(text: string, opts: { lang?: 'en' | 'vi'; interrupt?
     await loadManifest()
     const buf = await loadClip(slugify(text))
     if (myGeneration !== generation) return
-    if (buf) {
-      log(text, 'clip')
-      return playBuffer(buf)
-    }
+    if (buf && (await playClip(text, buf))) return
+    if (myGeneration !== generation) return
     await ensureVoices()
   } else {
     const fam = await familyClip(text)
     if (myGeneration !== generation) return
-    if (fam) {
-      log(text, 'clip')
-      return playBuffer(fam, 1)
-    }
+    if (fam && (await playClip(text, fam, 1))) return
+    if (myGeneration !== generation) return
     await loadManifest('vi')
     const shipped = await loadClip(slugify(text), 'vi')
     if (myGeneration !== generation) return
-    if (shipped) {
-      log(text, 'clip')
-      return playBuffer(shipped)
-    }
+    if (shipped && (await playClip(text, shipped))) return
+    if (myGeneration !== generation) return
     await ensureVoices()
   }
   // iOS Safari drops an utterance queued right after cancel(): give it a breath.
