@@ -24,6 +24,7 @@ export const KEYS = {
   passport: 'space-atlas-passport',
   myPlanet: 'space-atlas-myplanet',
   journey: 'space-atlas-journey',
+  playtime: 'space-atlas-playtime',
   errors: 'space-atlas-errors',
 } as const
 export type StorageKey = (typeof KEYS)[keyof typeof KEYS]

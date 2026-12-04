@@ -6,7 +6,10 @@ import { IPadHUD } from './components/IPadHUD'
 import { WelcomeScreen } from './components/WelcomeScreen'
 import { ScreenGuard } from './components/ScreenGuard'
 import { HomeScreen, type Door } from './components/HomeScreen'
-import { ParentAccess } from './components/IPadHUD'
+import { ParentAccess } from './parents/ParentCorner'
+import { ParentIntro } from './parents/ParentIntro'
+import { TimeUp } from './parents/TimeUp'
+import { addPlaySeconds, timeIsUp } from './parents/playtime'
 const SkyHub = lazy(() => import('./sky/SkyHub'))
 import { loadStars, saveStars } from './games/stars'
 const GamesHub = lazy(() => import('./games/GamesHub').then((m) => ({ default: m.GamesHub })))
@@ -45,9 +48,13 @@ export interface Settings {
   saver: boolean
   /** Extras that are not about space (Splash's ocean, Captain Star): off unless a parent turns them on */
   extras: boolean
+  /** Daily play time in minutes; 0 = no limit */
+  dailyMinutes: number
+  /** The parent saw the first-start introduction */
+  onboarded: boolean
 }
 
-const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, vietnameseVoice: false, saver: false, extras: false }
+const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, vietnameseVoice: false, saver: false, extras: false, dailyMinutes: 0, onboarded: false }
 /** Nobody touched the screen for this long → the app goes to sleep (nothing is drawn or played). */
 const SLEEP_AFTER_MS = 2 * 60_000
 
@@ -123,7 +130,24 @@ export default function App() {
     setAudioSleeping(sleeping)
   }, [sleeping])
 
-  const wantMusic = started && settings.music && !sleeping
+  // ---- daily play time (a parent setting): counted while awake and on screen
+  const [timeUp, setTimeUp] = useState(false)
+  useEffect(() => {
+    if (!started || sleeping || timeUp) return
+    if (timeIsUp(settings.dailyMinutes)) {
+      setTimeUp(true)
+      return
+    }
+    const STEP = 15
+    const iv = window.setInterval(() => {
+      if (document.hidden) return
+      addPlaySeconds(STEP)
+      if (timeIsUp(settingsRef.current.dailyMinutes)) setTimeUp(true)
+    }, STEP * 1000)
+    return () => window.clearInterval(iv)
+  }, [started, sleeping, timeUp, settings.dailyMinutes])
+
+  const wantMusic = started && settings.music && !sleeping && !timeUp
   const wantMusicRef = useRef(wantMusic)
   wantMusicRef.current = wantMusic
   useEffect(() => {
@@ -426,7 +450,7 @@ export default function App() {
         onArrive={handleArrive}
         onPlanetTap={handlePlanetTap}
         onSelectPlanet={handleSelectPlanet}
-        paused={gamesOpen || sleeping || !!explore || FULL_SCREEN_MODES.includes(homeMode)}
+        paused={gamesOpen || sleeping || timeUp || !!explore || FULL_SCREEN_MODES.includes(homeMode)}
         hidden={FULL_SCREEN_MODES.includes(homeMode)}
         timeScale={timeScale}
         onExtra={onExtra}
@@ -529,6 +553,18 @@ export default function App() {
       )}
 
       <WelcomeScreen onStart={handleStart} leaving={started} />
+
+      {!settings.onboarded && <ParentIntro settings={settings} onDone={setSettings} />}
+
+      {started && timeUp && (
+        <TimeUp
+          onSay={say}
+          onMore={() => {
+            playSparkle()
+            setTimeUp(false)
+          }}
+        />
+      )}
 
       {sleeping && (
         <button
