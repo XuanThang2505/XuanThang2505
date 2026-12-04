@@ -10,6 +10,8 @@ import { OCEAN_WORDS, ROCKET_COLORS, ROCKET_LINES, SPLASH_LINES, STATION_LINES, 
 import { CREATURES, DIVE_LINES, DOLPHIN_LEVEL_LINES, FLY_LINES, WORKSHOP_LINES, ZONES } from '../data/moreData'
 import { heroViTexts } from '../data/heroData'
 import { worldTexts } from '../data/worldsData'
+import { JOURNEY_LINES } from '../data/journey'
+import { PLAYTIME_LINES } from '../parents/playtime'
 import { ME_LINES } from '../data/meData'
 import { slugify } from './slug'
 
@@ -54,6 +56,7 @@ export function allViLines(): string[] {
   ;[STORY.hello, STORY.tapWord, STORY.finale, ...Object.values(STORY.intro), ...STORY.crystal, ...Object.values(WISH_LINES), STATION_LINES.title].forEach((l) => out.push(l.vi))
   ;[...Object.values(SPLASH_LINES), ROCKET_LINES.build, ...ROCKET_LINES.count, ...ROCKET_LINES.trips, ...OCEAN_WORDS, ...ROCKET_COLORS].forEach((l) => out.push(l.vi))
   ;[...Object.values(DIVE_LINES), ...Object.values(WORKSHOP_LINES), ...Object.values(DOLPHIN_LEVEL_LINES), ...Object.values(FLY_LINES), ...ZONES, ...CREATURES].forEach((l) => out.push(l.vi))
+  out.push(...Object.values(JOURNEY_LINES).map((l) => l.vi), PLAYTIME_LINES.timeUp.vi)
   out.push(...skyTexts().vi, ...homeTexts().vi)
   out.push(...heroViTexts(), ...worldTexts().vi, ...Object.values(ME_LINES).map((l) => l.vi))
   PLANETS.forEach((p) => out.push(p.vietnameseSub, p.compare.vi))
@@ -67,4 +70,21 @@ export function allViLines(): string[] {
     seen.add(k)
     return true
   })
+}
+
+/**
+ * All family recordings in one file a parent can save (Files app) and send to us, so the voice can
+ * ship with the app for every child: scripts/import_vi.py turns it into /audio/vi clips.
+ */
+export async function exportViFile(): Promise<Blob> {
+  const clips: { slug: string; text: string; mime: string; data: string }[] = []
+  for (const text of allViLines()) {
+    const blob = await getVi(text)
+    if (!blob) continue
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    let bin = ''
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+    clips.push({ slug: viKey(text), text, mime: blob.type, data: btoa(bin) })
+  }
+  return new Blob([JSON.stringify({ app: 'space-atlas', kind: 'vi-voice', version: 1, clips })], { type: 'application/json' })
 }

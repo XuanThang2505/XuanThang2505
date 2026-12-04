@@ -6,6 +6,9 @@
  *    context, which iOS lets us use at any time after the first tap.
  * 2. Fallback: Web Speech API, forced to an en-US voice,
  *    so the iPad never reads English with a Vietnamese voice.
+ *
+ * Vietnamese: a line the family recorded on this iPad first, then a clip shipped with the app in
+ * /audio/vi (recorded by a person, see README "Giọng tiếng Việt"), then the iPad's own voice.
  */
 import { ensureAudio, getAudioContext } from './soundEffects'
 import { slugify } from './slug'
@@ -49,41 +52,43 @@ function log(text: string, via: 'clip' | 'synth') {
 }
 
 // ---------------------------------------------------------------- recorded clips
-let manifest: Record<string, string> | null = null
-let manifestPromise: Promise<void> | null = null
+type Lang = 'en' | 'vi'
+const manifests: Record<Lang, Record<string, string> | null> = { en: null, vi: null }
+const manifestPromises: Partial<Record<Lang, Promise<void>>> = {}
 const buffers = new Map<string, AudioBuffer>()
 const loading = new Map<string, Promise<AudioBuffer | null>>()
 
-function loadManifest() {
-  if (!manifestPromise) {
-    manifestPromise = fetch('./audio/en/manifest.json')
+function loadManifest(lang: Lang = 'en') {
+  if (!manifestPromises[lang]) {
+    manifestPromises[lang] = fetch(`./audio/${lang}/manifest.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { clips?: Record<string, string> } | null) => {
-        manifest = j?.clips ?? {}
+        manifests[lang] = j?.clips ?? {}
       })
       .catch(() => {
-        manifest = {}
+        manifests[lang] = {}
       })
   }
-  return manifestPromise
+  return manifestPromises[lang]!
 }
 
-function loadClip(slug: string): Promise<AudioBuffer | null> {
-  if (buffers.has(slug)) return Promise.resolve(buffers.get(slug)!)
-  if (loading.has(slug)) return loading.get(slug)!
+function loadClip(slug: string, lang: Lang = 'en'): Promise<AudioBuffer | null> {
+  const key = `${lang}/${slug}`
+  if (buffers.has(key)) return Promise.resolve(buffers.get(key)!)
+  if (loading.has(key)) return loading.get(key)!
   const ctx = getAudioContext()
-  const file = manifest?.[slug]
+  const file = manifests[lang]?.[slug]
   if (!ctx || !file) return Promise.resolve(null)
-  const p = fetch(`./audio/en/${file}`)
+  const p = fetch(`./audio/${lang}/${file}`)
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('missing'))))
     // callback form: older iOS Safari has no promise-based decodeAudioData
     .then((data) => new Promise<AudioBuffer>((res, rej) => ctx.decodeAudioData(data, res, rej)))
     .then((buf) => {
-      buffers.set(slug, buf)
+      buffers.set(key, buf)
       return buf
     })
     .catch(() => null)
-  loading.set(slug, p)
+  loading.set(key, p)
   return p
 }
 
@@ -277,6 +282,13 @@ export async function speak(text: string, opts: { lang?: 'en' | 'vi'; interrupt?
     if (fam) {
       log(text, 'clip')
       return playBuffer(fam, 1)
+    }
+    await loadManifest('vi')
+    const shipped = await loadClip(slugify(text), 'vi')
+    if (myGeneration !== generation) return
+    if (shipped) {
+      log(text, 'clip')
+      return playBuffer(shipped)
     }
     await ensureVoices()
   }
