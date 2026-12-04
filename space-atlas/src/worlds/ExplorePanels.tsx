@@ -8,6 +8,7 @@ import { playPop, playSparkle } from '../utils/soundEffects'
 import { speak, stopSpeaking } from '../utils/speech'
 import { useLayout } from '../utils/useLayout'
 import { myPlanet, passport, type MyPlanet } from './stores'
+import { JOURNEY_LINES, journey, journeySummary, type PlanetProgress } from '../data/journey'
 
 const WORLD_IDS = PLANET_ORDER as WorldId[]
 
@@ -73,42 +74,70 @@ export function AgePanel({ stars, onBack, onSay }: { stars: number; onBack: () =
 }
 
 // ================================================================ passport
+/** One planet's page: three steps (visit, words, land); all three = the gold stamp. */
+function PassportPlanet({ p, c, tilt }: { p: PlanetProgress; c: boolean; tilt: number }) {
+  const step = (ok: boolean, icon: string, label: string, test: string) => (
+    <span data-testid={test} data-ok={ok ? 'yes' : 'no'} className={`flex items-center gap-0.5 rounded-full ${ok ? 'bg-emerald-500/90 text-white' : 'bg-white/10 text-white/45'} ${c ? 'px-1 text-caption' : 'px-2 py-0.5 text-sm'} font-black`}>
+      <span className={ok ? '' : 'opacity-50 grayscale'}>{icon}</span>
+      {label && <span>{label}</span>}
+    </span>
+  )
+  return (
+    <div
+      data-testid={`passport-${p.id}`}
+      data-done={p.done ? 'yes' : 'no'}
+      className={`relative flex flex-col items-center justify-center rounded-2xl border-4 ${p.done ? 'border-amber-300 bg-amber-300/15 shadow-[0_0_24px_rgba(252,211,77,0.45)]' : p.visited ? 'border-sky-300/60 bg-white/5' : 'border-dashed border-white/20'} ${c ? 'h-24 w-24 gap-0.5' : 'h-44 w-40 gap-1.5'}`}
+      style={{ transform: p.done ? `rotate(${tilt}deg)` : undefined }}
+    >
+      <div className={p.visited ? '' : 'opacity-30 grayscale'}>
+        <PlanetBall2D id={p.id} size={c ? 34 : 64} />
+      </div>
+      <span className={`font-black ${p.done ? 'text-amber-200' : p.visited ? 'text-white' : 'text-white/40'} ${c ? 'text-caption' : 'text-sm'}`}>
+        {p.done ? '★ ' : ''}
+        {PLANET_MAP[p.id].englishName}
+      </span>
+      <div className="flex gap-1">
+        {step(p.visited, '👀', '', `step-visit-${p.id}`)}
+        {step(p.words === p.totalWords, '🔤', c ? '' : `${p.words}/${p.totalWords}`, `step-words-${p.id}`)}
+        {step(p.landed, '🛬', '', `step-land-${p.id}`)}
+      </div>
+    </div>
+  )
+}
+
 export function Passport({ stars, onBack, onSay }: { stars: number; onBack: () => void; onSay: Say }) {
   const c = useLayout().compact
+  const j = journey.use()
   const { stamps } = passport.use()
+  const sum = journeySummary(j, stamps)
   useEffect(() => {
-    const t = setTimeout(() => void onSay(WORLD_LINES.passport.en, WORLD_LINES.passport.vi), 400)
+    const t = setTimeout(() => {
+      void onSay(WORLD_LINES.passport.en, WORLD_LINES.passport.vi)
+      if (sum.done < 8) setTimeout(() => void onSay(JOURNEY_LINES.passport.en, JOURNEY_LINES.passport.vi), 1800)
+    }, 400)
     return () => clearTimeout(t)
-  }, [onSay])
+  }, [onSay]) // eslint-disable-line react-hooks/exhaustive-deps -- once on open
+  const moon = stamps.includes('moon')
   return (
     <Screen>
       <TopBar onBack={onBack} stars={stars} middle={<div className={`font-black ${c ? 'text-lg' : 'text-4xl'}`}>Space passport 🛂</div>} />
       <div className="flex flex-1 items-center justify-center overflow-y-auto px-3 pb-3">
-        <div className={`rounded-card border-4 border-amber-200/70 bg-gradient-to-br from-indigo-900 to-blue-950 shadow-2xl ${c ? 'p-3' : 'p-8'}`}>
-          <div className={`mb-3 text-center font-black tracking-widest text-amber-200 ${c ? 'text-sm' : 'text-2xl'}`}>🌌 SPACE PASSPORT · {stamps.length}/9</div>
-          <div className={`grid ${c ? 'grid-cols-4 gap-2' : 'grid-cols-4 gap-5'}`}>
-            {WORLD_IDS.map((id, i) => {
-              const has = stamps.includes(id)
-              return (
-                <div key={id} className={`flex flex-col items-center justify-center rounded-2xl border-4 ${has ? 'border-rose-400 bg-white/10' : 'border-dashed border-white/20'} ${c ? 'h-20 w-20' : 'h-36 w-36'}`} style={{ transform: has ? `rotate(${(i % 3) * 6 - 6}deg)` : undefined }}>
-                  <div className={has ? '' : 'opacity-25 grayscale'}>
-                    <PlanetBall2D id={id} size={c ? 34 : 64} />
-                  </div>
-                  <span className={`mt-1 font-black ${has ? 'text-rose-300' : 'text-white/40'} ${c ? 'text-caption' : 'text-sm'}`}>{has ? `✓ ${PLANET_MAP[id].englishName}` : PLANET_MAP[id].englishName}</span>
-                </div>
-              )
-            })}
-            {(() => {
-              const has = stamps.includes('moon')
-              return (
-                <div className={`flex flex-col items-center justify-center rounded-2xl border-4 ${has ? 'border-rose-400 bg-white/10' : 'border-dashed border-white/20'} ${c ? 'h-20 w-20' : 'h-36 w-36'}`}>
-                  <div className={`rounded-full bg-[radial-gradient(circle_at_35%_35%,#f5f5f4,#a8a29e_55%,#57534e)] ${has ? '' : 'opacity-25'}`} style={{ width: c ? 30 : 56, height: c ? 30 : 56 }} />
-                  <span className={`mt-1 font-black ${has ? 'text-rose-300' : 'text-white/40'} ${c ? 'text-caption' : 'text-sm'}`}>{has ? '✓ MOON' : 'MOON'}</span>
-                </div>
-              )
-            })()}
+        <div data-testid="passport" className={`rounded-card border-4 border-amber-200/70 bg-gradient-to-br from-indigo-900 to-blue-950 shadow-2xl ${c ? 'p-3' : 'p-7'}`}>
+          <div className={`mb-1 text-center font-black tracking-widest text-amber-200 ${c ? 'text-sm' : 'text-2xl'}`}>
+            🌌 SPACE PASSPORT · <span data-testid="passport-done">{sum.done}</span>/8 ★
           </div>
-          <div className={`mt-3 text-center font-semibold text-sky-200 ${c ? 'text-xs' : 'text-base'}`}>Bay tới hành tinh và bấm 🚀 LAND để được đóng dấu!</div>
+          <div className={`mb-3 text-center font-semibold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>
+            👀 Bay tới · 🔤 Chạm 3 từ · 🛬 Hạ cánh → ★ con dấu vàng · Đã nghe {sum.words}/{sum.totalWords} từ
+          </div>
+          <div className={`grid grid-cols-4 ${c ? 'gap-2' : 'gap-4'}`}>
+            {sum.planets.map((p, i) => (
+              <PassportPlanet key={p.id} p={p} c={c} tilt={(i % 3) * 6 - 6} />
+            ))}
+          </div>
+          <div className={`mt-3 flex items-center justify-center gap-2 font-black ${moon ? 'text-rose-300' : 'text-white/40'} ${c ? 'text-caption' : 'text-sm'}`}>
+            <div className={`rounded-full bg-[radial-gradient(circle_at_35%_35%,#f5f5f4,#a8a29e_55%,#57534e)] ${moon ? '' : 'opacity-25'}`} style={{ width: c ? 20 : 30, height: c ? 20 : 30 }} />
+            {moon ? '✓ MOON · Con đã lên Mặt Trăng!' : 'MOON · Bay tới Trái Đất rồi bấm 🌙 MOON!'}
+          </div>
         </div>
       </div>
     </Screen>

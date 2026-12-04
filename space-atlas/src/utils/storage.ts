@@ -23,6 +23,7 @@ export const KEYS = {
   seaDex: 'space-atlas-seadex',
   passport: 'space-atlas-passport',
   myPlanet: 'space-atlas-myplanet',
+  journey: 'space-atlas-journey',
   errors: 'space-atlas-errors',
 } as const
 export type StorageKey = (typeof KEYS)[keyof typeof KEYS]
