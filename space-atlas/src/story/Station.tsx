@@ -14,6 +14,7 @@ import { playPop, playSparkle } from '../utils/soundEffects'
 import { speak } from '../utils/speech'
 import { useLayout } from '../utils/useLayout'
 import { Cosmo, Crystal, Splash } from './Cosmo'
+import { KEYS, readJSON, writeJSON } from '../utils/storage'
 
 interface Item {
   id: number
@@ -23,14 +24,9 @@ interface Item {
   y: number
 }
 
-const KEY = 'space-atlas-station'
 function load(): Item[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]')
-    return Array.isArray(v) ? v : []
-  } catch {
-    return []
-  }
+  const v = readJSON<unknown>(KEYS.station, [])
+  return Array.isArray(v) ? (v as Item[]) : []
 }
 
 export function Station({ stars, onBack, onSay }: { stars: number; onBack: () => void; onSay: Say }) {
@@ -46,11 +42,7 @@ export function Station({ stars, onBack, onSay }: { stars: number; onBack: () =>
   const unlocked = stickersUnlocked(stars)
 
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(items))
-    } catch {
-      /* private mode */
-    }
+    writeJSON(KEYS.station, items)
   }, [items])
   useEffect(() => {
     const t = setTimeout(() => void onSay(STATION_LINES.title.en, STATION_LINES.title.vi), 400)

@@ -82,6 +82,33 @@ async function note(page: Page, what: string) {
   )
   console.log(`[timing] ${what}: ${Math.round(ms)} ms a frame`)
 }
+/**
+ * Drags a tray planet onto its own spot and waits until the game shows it placed. On CI's software
+ * WebGL a frame can take a second, so a piece may still be gliding back to the tray (after the
+ * wrong drop) when it is measured: measure again and retry, like a child would.
+ */
+async function dropHome(page: Page, id: string) {
+  const piece = page.locator(`[data-piece="${id}"]`)
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    // wait until the piece stands still in the tray
+    let prev = await center(page, `[data-piece="${id}"]`)
+    for (let i = 0; i < 20; i++) {
+      await page.waitForTimeout(150)
+      const now = await center(page, `[data-piece="${id}"]`)
+      if (Math.hypot(now.x - prev.x, now.y - prev.y) < 1) break
+      prev = now
+    }
+    const t0 = Date.now()
+    await drag(page, prev, await center(page, `[data-slot="${id}"]`))
+    if (process.env.CI) console.log(`[timing] drag ${id} (try ${attempt}): ${Date.now() - t0} ms`)
+    try {
+      await expect(piece).toHaveAttribute('data-placed', 'yes', { timeout: 8_000 })
+      return
+    } catch (e) {
+      if (attempt === 3) throw e
+    }
+  }
+}
 async function center(page: Page, selector: string) {
   const b = (await page.locator(selector).first().boundingBox())!
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
@@ -105,12 +132,7 @@ test('Build the Solar System: level 1 has three planets, a wrong drop floats bac
   await drag(page, await center(page, '[data-piece="mars"]'), await center(page, '[data-slot="jupiter"]'))
   await expect(page.getByTestId('build-next')).toHaveCount(0)
 
-  for (const id of ['earth', 'mars', 'jupiter']) {
-    await page.waitForTimeout(600)
-    const t0 = Date.now()
-    await drag(page, await center(page, `[data-piece="${id}"]`), await center(page, `[data-slot="${id}"]`))
-    if (process.env.CI) console.log(`[timing] drag ${id}: ${Date.now() - t0} ms`)
-  }
+  for (const id of ['earth', 'mars', 'jupiter']) await dropHome(page, id)
   await note(page, 'build after drags')
   await expect(page.getByTestId('build-next')).toBeVisible({ timeout: 20_000 })
   await shot(page, 'build-done')

@@ -9,6 +9,7 @@
  * Island, home bar) are respected on every side.
  */
 import { skyStore } from '../data/skyData'
+import { clearErrors, readErrors } from '../utils/errorLog'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { FACTS, PLANETS, type Lesson, type PlanetData, type ViewId, type VocabWord } from '../data/planetsData'
 import { speak, stopSpeaking } from '../utils/speech'
@@ -651,6 +652,7 @@ function ParentPanel({
               Mở màn hình thu âm
             </button>
           </div>
+          <ErrorLogBox />
           <details data-testid="credits" className="rounded-2xl bg-white/5 px-4 py-3 text-white">
             <summary className="cursor-pointer text-lg font-bold">📜 Quyền riêng tư & ghi công</summary>
             <div className="mt-2 space-y-2 text-sm text-slate-200">
@@ -683,6 +685,45 @@ function ParentPanel({
         </button>
       </div>
     </div>
+  )
+}
+
+/** The on-device error list: a parent can copy it and send it to us, or clear it. */
+function ErrorLogBox() {
+  const [errors, setErrors] = useState(readErrors)
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(errors, null, 1))
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+  return (
+    <details data-testid="error-log" className="rounded-2xl bg-white/5 px-4 py-3 text-white">
+      <summary className="cursor-pointer text-lg font-bold">🛠 Nhật ký lỗi ({errors.length})</summary>
+      <div className="mt-2 space-y-2 text-sm text-slate-200">
+        <p>Lỗi chỉ được ghi trên máy này, không gửi đi đâu. Khi bé gặp trục trặc, bố mẹ có thể sao chép và gửi cho người làm ứng dụng.</p>
+        {errors.length > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => void copy()} className="rounded-xl bg-sky-500 py-2 font-extrabold text-white" style={{ minHeight: 44 }}>
+              {copied ? 'Đã chép ✓' : 'Sao chép'}
+            </button>
+            <button
+              onClick={() => {
+                clearErrors()
+                setErrors([])
+              }}
+              className="rounded-xl bg-white/10 py-2 font-extrabold text-white"
+              style={{ minHeight: 44 }}
+            >
+              Xoá
+            </button>
+          </div>
+        )}
+      </div>
+    </details>
   )
 }
 
