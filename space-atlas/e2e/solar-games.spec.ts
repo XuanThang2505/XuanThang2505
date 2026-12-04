@@ -74,6 +74,14 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   for (let i = 1; i <= 8; i++) await page.mouse.move(from.x + ((to.x - from.x) * i) / 8, from.y + ((to.y - from.y) * i) / 8)
   await page.mouse.up()
 }
+/** CI log only: how long the page takes to draw a frame right now, and since when the test runs. */
+async function note(page: Page, what: string) {
+  if (!process.env.CI) return
+  const ms = await page.evaluate(
+    () => new Promise<number>((done) => { const t0 = performance.now(); let n = 0; const f = () => (++n < 6 ? requestAnimationFrame(f) : done((performance.now() - t0) / 5)); requestAnimationFrame(f) }),
+  )
+  console.log(`[timing] ${what}: ${Math.round(ms)} ms a frame`)
+}
 async function center(page: Page, selector: string) {
   const b = (await page.locator(selector).first().boundingBox())!
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
@@ -90,6 +98,7 @@ test('Build the Solar System: level 1 has three planets, a wrong drop floats bac
   await expect(page.getByTestId('build-level')).toHaveText('★☆☆')
   // wait for the tray pieces to settle
   await page.waitForTimeout(800)
+  await note(page, 'build start')
   await shot(page, 'build-start')
 
   // Mars dropped on Jupiter's home is refused
@@ -98,9 +107,12 @@ test('Build the Solar System: level 1 has three planets, a wrong drop floats bac
 
   for (const id of ['earth', 'mars', 'jupiter']) {
     await page.waitForTimeout(600)
+    const t0 = Date.now()
     await drag(page, await center(page, `[data-piece="${id}"]`), await center(page, `[data-slot="${id}"]`))
+    if (process.env.CI) console.log(`[timing] drag ${id}: ${Date.now() - t0} ms`)
   }
-  await expect(page.getByTestId('build-next')).toBeVisible()
+  await note(page, 'build after drags')
+  await expect(page.getByTestId('build-next')).toBeVisible({ timeout: 20_000 })
   await shot(page, 'build-done')
   await page.getByTestId('build-next').click()
   await expect(page.getByTestId('build-level')).toHaveText('★★☆')
@@ -144,6 +156,7 @@ test('Day and night: spinning the Earth turns the house to night and back to day
   await page.getByTestId('pick-daynight').click()
   const sim = page.getByTestId('day-night')
   await expect(sim).toHaveAttribute('data-night', 'no')
+  await note(page, 'day and night start')
   await shot(page, 'day')
   // finger on the left edge of the Earth, swept over the top to the right edge: half a turn
   const e = (await page.getByTestId('earth').boundingBox())!

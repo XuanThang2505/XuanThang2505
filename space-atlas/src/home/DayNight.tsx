@@ -119,8 +119,8 @@ export function DayNight({ onSay, onExit, onStar }: { onSay: Say; onExit: () => 
           top: cy - R * 1.2,
           width: R * 2.4,
           height: R * 2.4,
-          background: 'radial-gradient(circle at 50% 50%, #fff7c2 0%, #ffd34d 35%, #ff8a1f 68%, rgba(255,138,31,0) 71%)',
-          filter: 'drop-shadow(0 0 60px rgba(255,170,40,0.8))',
+          // the glow is part of the gradient (a blur filter here was slow to redraw)
+          background: 'radial-gradient(circle at 50% 50%, #fff7c2 0%, #ffd34d 30%, #ff8a1f 58%, rgba(255,170,40,0.55) 61%, rgba(255,170,40,0.18) 80%, rgba(255,170,40,0) 100%)',
         }}
       />
       <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse ${cx}px ${R * 1.6}px at 0px ${cy}px, rgba(255,214,90,0.22), rgba(255,214,90,0) 100%)` }} />
@@ -141,21 +141,22 @@ export function DayNight({ onSay, onExit, onStar }: { onSay: Say; onExit: () => 
           backgroundImage: `url(${TEXTURE_2D.earth})`,
           backgroundSize: 'cover',
           transform: `rotate(${deg}deg)`,
-          boxShadow: '0 0 40px rgba(96,165,250,0.5)',
+          // its own layer: turning it moves a picture instead of redrawing the page
+          willChange: 'transform',
           cursor: 'grab',
         }}
       />
       <div
         className="pointer-events-none absolute rounded-full"
-        style={{ left: cx - R, top: cy - R, width: R * 2, height: R * 2, background: 'linear-gradient(90deg, rgba(255,240,200,0.12) 0%, rgba(0,0,0,0) 45%, rgba(2,6,23,0.88) 55%)' }}
+        style={{ left: cx - R, top: cy - R, width: R * 2, height: R * 2, background: 'linear-gradient(90deg, rgba(255,240,200,0.12) 0%, rgba(0,0,0,0) 45%, rgba(2,6,23,0.88) 55%)', boxShadow: '0 0 40px rgba(96,165,250,0.5)' }}
       />
 
       {/* the house, always standing up on the Earth's edge */}
       <div
         className="pointer-events-none absolute flex items-center justify-center"
-        style={{ left: hx - house / 2, top: hy - house / 2, width: house, height: house, fontSize: house * 0.9, transform: `rotate(${deg + 90}deg)` }}
+        style={{ left: hx - house / 2, top: hy - house / 2, width: house, height: house, fontSize: house * 0.9, transform: `rotate(${deg + 90}deg)`, willChange: 'transform' }}
       >
-        <span style={{ filter: night ? 'drop-shadow(0 0 14px rgba(253,224,71,0.95))' : undefined }}>🏠</span>
+        <span style={{ textShadow: night ? '0 0 14px rgba(253,224,71,0.95)' : undefined }}>🏠</span>
       </div>
       <div className="pointer-events-none absolute" style={{ left: hx + house * 0.5, top: hy - house * 1.2, fontSize: house * 0.7 }}>
         {night ? '🌙' : '☀️'}
