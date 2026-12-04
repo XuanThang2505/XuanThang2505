@@ -110,12 +110,7 @@ async function ensureAudioNow(): Promise<boolean> {
     } catch {
       /* ignore */
     }
-    ctx = null
-    master = null
-    musicGain = null
-    musicNodes = []
-    if (musicTimer) window.clearInterval(musicTimer)
-    musicTimer = null
+    resetContext()
     c = ac()
     if (!c) return false
     try {
@@ -128,10 +123,43 @@ async function ensureAudioNow(): Promise<boolean> {
   return c.state === 'running'
 }
 
+/**
+ * iOS lets a sleeping sound engine wake up only inside a tap. The engine falls asleep on its own
+ * (app switch, lock screen, a call, Siri, the iPad's audio being taken by another app), and a
+ * resume() tried later, outside a tap (when a voice clip is ready), is refused: the recorded
+ * English clips then stayed silent until the app was restarted, while the iPad's own voice
+ * (Vietnamese) still spoke. So every tap gives the engine a chance to wake up.
+ */
+let wakeInstalled = false
+function wakeOnEveryTap() {
+  if (wakeInstalled || typeof window === 'undefined') return
+  wakeInstalled = true
+  const wake = () => {
+    if (audioSleeping || !ctx || (ctx.state as string) === 'running') return
+    // called right here, inside the tap: resume() + one silent sample, then the rebuild check
+    void unlockAudio()
+    void ensureAudio()
+  }
+  // WebKit only counts touchend / click / pointerup / keydown as a user gesture for audio
+  for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(ev, wake, { capture: true, passive: true })
+}
+
+/** Forget a dead engine; the next ac() builds a new one. */
+function resetContext() {
+  ctx = null
+  master = null
+  musicGain = null
+  musicNodes = []
+  if (musicTimer) window.clearInterval(musicTimer)
+  musicTimer = null
+}
+
 /** Call inside the first user gesture (iOS Safari policy). */
 export async function unlockAudio() {
+  wakeOnEveryTap()
   setPlaybackSession()
   startKeepAlive()
+  if (ctx && (ctx.state as string) === 'closed') resetContext()
   const c = ac()
   if (!c) return
   if (c.state !== 'running') await c.resume().catch(() => {})
