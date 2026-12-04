@@ -48,7 +48,7 @@ export { loadStars, saveStars }
 // ---------------------------------------------------------------- menus
 /** PLAY and ME, and the two small groups inside PLAY. At most 5 big cards per screen. */
 type MenuId = 'play' | 'me' | 'ocean' | 'planets'
-function Menu({ id, stars, onPick, onClose, onSay }: { id: MenuId; stars: number; onPick: (g: Game) => void; onClose: () => void; onSay: Say }) {
+function Menu({ id, extras, stars, onPick, onClose, onSay }: { id: MenuId; extras: boolean; stars: number; onPick: (g: Game) => void; onClose: () => void; onSay: Say }) {
   const L = useLayout()
   const c0 = L.compact
   const line = id === 'me' ? HOME_LINES.me : id === 'ocean' ? HOME_LINES.ocean : id === 'planets' ? HOME_LINES.planets : HOME_LINES.play
@@ -61,16 +61,16 @@ function Menu({ id, stars, onPick, onClose, onSay }: { id: MenuId; stars: number
   const items: CardItem[] =
     id === 'play'
       ? [
-          // space learning first; the ocean games are a bonus at the end (they are not about space)
+          // space only; the ocean games (not about space) appear at the end when a parent turns on the extras
           { id: 'planets', art: <PlanetBall2D id="saturn" size={art(96)} />, en: 'Planet games', vi: 'Ghép, xếp, đoán, lật thẻ', tag: '5 GAMES', cls: 'from-fuchsia-500 via-violet-600 to-indigo-900' },
           { id: 'story', art: <Cosmo size={art(110)} />, en: "Cosmo's mission", vi: story.finished ? 'Đã xong! Chơi lại nhé' : `Tìm pha lê · ${story.done}/8 💎`, tag: 'STORY', cls: 'from-sky-400 via-blue-600 to-indigo-900' },
           { id: 'rocket', art: <RocketArt design={loadRocket()} size={art(130)} flame={0.6} />, en: 'Rocket lab', vi: 'Làm tên lửa và phóng!', cls: 'from-cyan-400 via-sky-600 to-blue-900' },
-          { id: 'ocean', art: <Splash size={art(130)} />, en: "Splash's ocean", vi: 'Cá heo và lặn biển sâu', tag: 'BONUS', cls: 'from-teal-300 via-cyan-600 to-blue-900' },
+          ...(extras ? [{ id: 'ocean', art: <Splash size={art(130)} />, en: "Splash's ocean", vi: 'Cá heo và lặn biển sâu', tag: 'BONUS', cls: 'from-teal-300 via-cyan-600 to-blue-900' }] : []),
         ]
       : id === 'me'
         ? [
             { id: 'me', art: <MeAstronaut size={art(130)} float={false} />, en: 'Me in space', vi: 'Ảnh và bộ đồ của con', cls: 'from-slate-300 via-sky-600 to-indigo-900' },
-            { id: 'hero', art: <CaptainStar size={art(120)} cheer />, en: 'Captain Star', vi: `Siêu anh hùng · ${loadHero().done.length}/5 🎖️`, tag: 'HERO', cls: 'from-rose-500 via-blue-700 to-sky-600' },
+            ...(extras ? [{ id: 'hero', art: <CaptainStar size={art(120)} cheer />, en: 'Captain Star', vi: `Siêu anh hùng · ${loadHero().done.length}/5 🎖️`, tag: 'HERO', cls: 'from-rose-500 via-blue-700 to-sky-600' }] : []),
             { id: 'stickers', art: <Pic e="🌟" />, en: 'My stickers', vi: `${stickersUnlocked(stars)}/12 hình dán`, cls: 'from-amber-300 via-orange-500 to-rose-700' },
             { id: 'station', art: <Pic e="🛰️" />, en: 'My station', vi: 'Trang trí trạm vũ trụ', cls: 'from-violet-500 via-indigo-700 to-slate-900' },
             { id: 'workshop', art: <Pic e="🔧" />, en: 'Robot shop', vi: 'Trang trí Cosmo', cls: 'from-cyan-500 via-teal-700 to-slate-900' },
@@ -339,7 +339,10 @@ export function GamesHub({
   onClose,
   onSay,
   section,
+  extras = false,
 }: {
+  /** show the games that are not about space (ocean, Captain Star) – a parent setting */
+  extras?: boolean
   stars: number
   onStar: () => void
   onClose: (to3D: boolean) => void
@@ -395,8 +398,8 @@ export function GamesHub({
   else if (game === 'sea') screen = <DeepSea stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'workshop') screen = <RobotWorkshop stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'wish') screen = <ShootingWish stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
-  else if (game === 'ocean' || game === 'planets') screen = <Menu id={game} stars={stars} onPick={go} onClose={() => go('menu')} onSay={onSay} />
-  else screen = <Menu id={section} stars={stars} onPick={go} onClose={() => onClose(false)} onSay={onSay} />
+  else if (game === 'ocean' || game === 'planets') screen = <Menu id={game} extras={extras} stars={stars} onPick={go} onClose={() => go('menu')} onSay={onSay} />
+  else screen = <Menu id={section} extras={extras} stars={stars} onPick={go} onClose={() => onClose(false)} onSay={onSay} />
   return (
     <>
       {screen}

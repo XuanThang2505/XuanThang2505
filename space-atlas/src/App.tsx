@@ -42,9 +42,11 @@ export interface Settings {
   vietnameseVoice: boolean
   /** Battery saver: lower resolution, no glow effect, 24 fps, no background sparkles */
   saver: boolean
+  /** Extras that are not about space (Splash's ocean, Captain Star): off unless a parent turns them on */
+  extras: boolean
 }
 
-const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, vietnameseVoice: false, saver: false }
+const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, vietnameseVoice: false, saver: false, extras: false }
 /** Nobody touched the screen for this long → the app goes to sleep (nothing is drawn or played). */
 const SLEEP_AFTER_MS = 2 * 60_000
 
@@ -423,7 +425,7 @@ export default function App() {
       {started && gamesOpen && (
         <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">🚀</span></div>}>
           <ScreenGuard name={`games-${door}`} onLeave={() => closeGames(false)}>
-            <GamesHub key={door} section={door as 'play' | 'me'} stars={stars} onStar={addStar} onClose={closeGames} onSay={say} />
+            <GamesHub key={door} section={door as 'play' | 'me'} extras={settings.extras} stars={stars} onStar={addStar} onClose={closeGames} onSay={say} />
           </ScreenGuard>
         </Suspense>
       )}
