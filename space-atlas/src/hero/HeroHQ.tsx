@@ -87,7 +87,7 @@ export function HeroHQ({ stars, onBack, onStar, onSay }: { stars: number; onBack
                     playPop()
                     if (open) setView(m.id)
                   }}
-                  className={`relative flex flex-col items-center justify-center rounded-[2rem] border-4 shadow-xl active:scale-95 ${
+                  className={`relative flex flex-col items-center justify-center rounded-card border-4 shadow-xl active:scale-95 ${
                     done ? 'border-amber-300 bg-gradient-to-br from-amber-400 to-orange-600' : open ? 'animate-breathe border-white/60 bg-gradient-to-br from-sky-500 to-blue-800' : 'border-white/10 bg-slate-800/70 opacity-50'
                   } ${c ? 'h-28 w-28 p-1' : 'h-48 w-44 p-3'}`}
                 >
@@ -95,7 +95,7 @@ export function HeroHQ({ stars, onBack, onStar, onSay }: { stars: number; onBack
                   {next && <span className={`absolute -top-3 right-2 ${c ? 'text-xl' : 'text-3xl'}`}>👉</span>}
                   <span className={c ? 'text-4xl' : 'text-7xl'}>{open ? m.icon : '🔒'}</span>
                   <b className={`font-black leading-tight ${c ? 'text-[12px]' : 'text-xl'}`}>{m.en}</b>
-                  <small className={`font-semibold text-white/85 ${c ? 'text-[10px]' : 'text-sm'}`}>{m.vi}</small>
+                  <small className={`font-semibold text-white/85 ${c ? 'text-caption' : 'text-sm'}`}>{m.vi}</small>
                   {done && <span className="absolute -bottom-3 rounded-full bg-emerald-500 px-2 text-sm font-black">✓</span>}
                 </button>
               )
@@ -119,12 +119,12 @@ export function HeroHQ({ stars, onBack, onStar, onSay }: { stars: number; onBack
         playPop()
         setView(v)
       }}
-      className={`flex items-center rounded-[2rem] border-2 border-white/30 bg-gradient-to-br ${cls} text-left shadow-xl active:scale-95 ${c ? 'h-[70px] w-[190px] gap-2 px-2' : 'h-32 w-80 gap-4 px-5'}`}
+      className={`flex items-center rounded-card border-2 border-white/30 bg-gradient-to-br ${cls} text-left shadow-xl active:scale-95 ${c ? 'h-[70px] w-[190px] gap-2 px-2' : 'h-32 w-80 gap-4 px-5'}`}
     >
       <span className={`flex shrink-0 items-center justify-center ${c ? 'w-12 text-4xl' : 'w-20 text-6xl'}`}>{icon}</span>
       <span>
         <b className={`block font-black leading-tight ${c ? 'text-[15px]' : 'text-2xl'}`}>{en}</b>
-        <small className={`block font-semibold text-white/85 ${c ? 'text-[11px]' : 'text-base'}`}>{vi}</small>
+        <small className={`block font-semibold text-white/85 ${c ? 'text-caption' : 'text-base'}`}>{vi}</small>
       </span>
     </button>
   )

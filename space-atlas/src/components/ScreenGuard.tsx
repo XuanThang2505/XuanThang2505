@@ -32,7 +32,7 @@ export class ScreenGuard extends Component<Props, { broken: boolean }> {
   render() {
     if (!this.state.broken) return this.props.children
     return (
-      <div data-testid="screen-guard" className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-[#070a22] p-6 text-center font-nunito text-white">
+      <div data-testid="screen-guard" className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-space-board p-6 text-center font-nunito text-white">
         <span className="text-7xl" aria-hidden>
           🛸
         </span>

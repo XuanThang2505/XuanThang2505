@@ -597,7 +597,7 @@ export function SkyView({ stars, onBack, onSay }: { stars: number; onBack: () =>
     requestDraw()
   }
 
-  const pill = (on: boolean) => `rounded-full font-black shadow ${on ? 'bg-amber-400 text-slate-900' : 'bg-slate-900/80 text-white'} ${c0 ? 'px-2.5 text-[11px]' : 'px-4 text-base'}`
+  const pill = (on: boolean) => `rounded-full font-black shadow ${on ? 'bg-amber-400 text-slate-900' : 'bg-slate-900/80 text-white'} ${c0 ? 'px-2.5 text-caption' : 'px-4 text-base'}`
   const visiblePlanets = sky.planets.filter((p) => p.p.alt > 0)
 
   return (

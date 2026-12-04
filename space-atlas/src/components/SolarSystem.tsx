@@ -8,6 +8,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
+import { guardLabel } from './labelGuard'
 import { myPlanet, sim } from '../worlds/stores'
 import { MY_PLANET_SURFACES } from '../data/worldsData'
 import * as THREE from 'three'
@@ -269,7 +270,7 @@ function MyPlanetOrbit({ simTime, fit, labelsOn, onTap }: { simTime: React.Mutab
       ))}
       {labelsOn && (
         <Html center position={[0, size + 0.55, 0]} zIndexRange={[9, 0]}>
-          <button onClick={onTap} className="whitespace-nowrap rounded-full border border-amber-200/60 bg-fuchsia-600/90 px-3 py-0.5 font-nunito text-sm font-extrabold text-white shadow-lg">
+          <button ref={guardLabel(20)} onClick={onTap} className="whitespace-nowrap rounded-full border border-amber-200/60 bg-fuchsia-600/90 px-3 py-0.5 font-nunito text-sm font-extrabold text-white shadow-lg">
             ⭐ {p.name}
           </button>
         </Html>
@@ -303,7 +304,7 @@ function OrbitingPlanet({
   const planet = PLANET_MAP[id]
   const holder = useRef<THREE.Group>(null)
   const scaler = useRef<THREE.Group>(null)
-  const label = useRef<HTMLButtonElement>(null)
+  const label = useRef<HTMLButtonElement | null>(null)
   // Each planet gets its own "towards the Sun" vector so its day side faces the Sun.
   const sunDir = useMemo(() => new THREE.Vector3(1, 0, 0), [])
 
@@ -343,9 +344,13 @@ function OrbitingPlanet({
       {labelsOn && (
         <Html center position={[0, bodySize * (id === 'saturn' ? 1.3 : 1) + 0.55, 0]} zIndexRange={[9, 0]}>
           <button
-            ref={label}
+            ref={(el) => {
+              label.current = el
+              guardLabel(1 + PLANET_ORDER.indexOf(id))(el)
+            }}
+            data-label={id}
             onClick={() => onSelect(id)}
-            className="whitespace-nowrap rounded-full border border-white/20 px-2.5 py-0.5 font-nunito text-sm font-extrabold tracking-wide text-white shadow-lg transition-colors"
+            className="whitespace-nowrap rounded-full border border-white/20 px-2.5 py-0.5 font-nunito text-sm font-extrabold tracking-wide text-white shadow-lg transition-[color,background-color,opacity] duration-200"
             style={{ background: 'rgba(15,23,42,0.75)' }}
           >
             {planet.englishName}
@@ -404,6 +409,8 @@ export function SolarSystem({
       {labelsOn && (
         <Html center position={[0, SUN_OVERVIEW_SIZE * fit.sunScale + 0.7, 0]} zIndexRange={[9, 0]}>
           <button
+            ref={guardLabel(0)}
+            data-label="sun"
             onClick={() => onSelect('sun')}
             className="whitespace-nowrap rounded-full border border-amber-200/40 bg-amber-500/85 px-3 py-0.5 font-nunito text-sm font-extrabold tracking-wide text-white shadow-lg"
           >

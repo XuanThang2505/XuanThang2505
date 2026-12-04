@@ -104,7 +104,7 @@ export function DayNight({ onSay, onExit, onStar }: { onSay: Say; onExit: () => 
 
   return (
     <div
-      className="absolute inset-0 z-30 overflow-hidden bg-[#03040f] font-nunito text-white"
+      className="absolute inset-0 z-30 overflow-hidden bg-space-black font-nunito text-white"
       data-testid="day-night"
       data-night={night ? 'yes' : 'no'}
       onPointerMove={onMove}

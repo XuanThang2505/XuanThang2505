@@ -282,11 +282,11 @@ export function SunFamily({ stars, onBack, onSay }: { stars: number; onBack: () 
         <div className={`flex flex-col items-center gap-2 ${side ? (c0 ? 'w-[200px]' : 'w-[320px]') : 'w-full'}`}>
           <div data-testid="family-info" className={`w-full rounded-3xl bg-slate-900/85 text-center shadow-xl ${c0 ? 'p-2' : 'p-4'}`}>
             <b className={`block font-black ${c0 ? 'text-sm' : 'text-2xl'}`}>{info.en}</b>
-            <small className={`block font-semibold text-sky-200 ${c0 ? 'text-[11px]' : 'text-base'}`}>{info.vi}</small>
+            <small className={`block font-semibold text-sky-200 ${c0 ? 'text-caption' : 'text-base'}`}>{info.vi}</small>
             {trip?.arrived && (
               <div data-testid="light-time" className={`mt-2 font-black text-amber-300 ${c0 ? 'text-lg' : 'text-3xl'}`}>
                 💡 {LIGHT_TIME[trip.id].en}
-                <small className={`block font-semibold text-amber-100 ${c0 ? 'text-[11px]' : 'text-base'}`}>
+                <small className={`block font-semibold text-amber-100 ${c0 ? 'text-caption' : 'text-base'}`}>
                   Ánh sáng Mặt Trời bay {LIGHT_TIME[trip.id].vi} mới tới {PLANET_MAP[trip.id].vietnameseName}
                 </small>
               </div>

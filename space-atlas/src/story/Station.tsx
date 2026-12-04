@@ -168,7 +168,7 @@ export function Station({ stars, onBack, onSay }: { stars: number; onBack: () =>
             <span className="flex items-center justify-center" style={{ height: c ? 34 : 52 }}>
               {t.kind === 'planet' ? <PlanetBall2D id={t.key as PlanetId} size={c ? 32 : 48} /> : t.kind === 'crystal' ? <Crystal size={c ? 32 : 48} /> : t.kind === 'cosmo' ? <Cosmo size={c ? 30 : 46} wave={false} fly={false} /> : t.kind === 'splash' ? <Splash size={c ? 44 : 66} swim={false} /> : t.kind === 'rocket' ? <RocketArt design={rocket} size={c ? 34 : 52} /> : <span className={c ? 'text-3xl' : 'text-5xl'}>{STICKERS.find((s) => s.en === t.key)?.emoji}</span>}
             </span>
-            <span className={`font-extrabold ${c ? 'text-[10px]' : 'text-xs'}`}>{t.label}</span>
+            <span className={`font-extrabold ${c ? 'text-caption' : 'text-xs'}`}>{t.label}</span>
           </button>
         ))}
         {items.length > 0 && (
@@ -182,7 +182,7 @@ export function Station({ stars, onBack, onSay }: { stars: number; onBack: () =>
             className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-rose-300/40 bg-rose-500/20 px-2 active:scale-90"
           >
             <span className="text-2xl">🧹</span>
-            <span className={`font-extrabold ${c ? 'text-[10px]' : 'text-xs'}`}>CLEAR</span>
+            <span className={`font-extrabold ${c ? 'text-caption' : 'text-xs'}`}>CLEAR</span>
           </button>
         )}
       </div>

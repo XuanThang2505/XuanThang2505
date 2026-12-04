@@ -98,7 +98,7 @@ export function HomeScreen({ stars, onOpen, onSay, corner }: { stars: number; on
       <span className="relative flex shrink-0 items-center justify-center">{art}</span>
       <span className="relative min-w-0">
         <b className={`block font-black leading-none drop-shadow ${c ? 'text-lg' : 'text-4xl'}`}>{en}</b>
-        <small className={`mt-1 block font-semibold text-white/85 ${c ? 'text-[10px] leading-tight' : 'text-base'}`}>{vi}</small>
+        <small className={`mt-1 block font-semibold text-white/85 ${c ? 'text-caption leading-tight' : 'text-base'}`}>{vi}</small>
       </span>
     </button>
   )
@@ -112,7 +112,7 @@ export function HomeScreen({ stars, onOpen, onSay, corner }: { stars: number; on
           <Cosmo size={c ? 40 : 64} />
           <div className="leading-tight">
             <div className={`font-black ${c ? 'text-lg' : 'text-3xl'}`}>{me.name ? `Hi, ${me.name}!` : 'Space Atlas'}</div>
-            <div className={`font-semibold text-sky-200 ${c ? 'text-[10px]' : 'text-sm'}`}>{HOME_LINES.where.en} · {HOME_LINES.where.vi}</div>
+            <div className={`font-semibold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>{HOME_LINES.where.en} · {HOME_LINES.where.vi}</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -130,7 +130,7 @@ export function HomeScreen({ stars, onOpen, onSay, corner }: { stars: number; on
         >
           <span className="pointer-events-none absolute inset-0 opacity-70" style={{ backgroundImage: 'radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 70%, #fff, transparent), radial-gradient(1px 1px at 35% 80%, #fff, transparent), radial-gradient(1px 1px at 55% 55%, #fff, transparent)' }} />
           <MiniSystem size={Math.min(bigW * 0.8, bigH * (c ? 0.62 : 0.7))} />
-          <span className={`absolute rounded-full bg-white/90 font-black text-slate-900 ${c ? 'left-3 top-3 px-2 text-[10px]' : 'left-6 top-6 px-3 py-1 text-sm'}`}>3D</span>
+          <span className={`absolute rounded-full bg-white/90 font-black text-slate-900 ${c ? 'left-3 top-3 px-2 text-caption' : 'left-6 top-6 px-3 py-1 text-sm'}`}>3D</span>
           <b className={`relative font-black tracking-wide drop-shadow-[0_0_20px_rgba(56,189,248,0.9)] ${c ? 'text-2xl' : 'text-6xl'}`}>🚀 SPACE</b>
           <small className={`relative font-semibold text-sky-100 ${c ? 'text-xs' : 'text-xl'}`}>Bay quanh Hệ Mặt Trời · Fly to the planets</small>
         </button>

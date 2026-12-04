@@ -42,10 +42,10 @@ export function CardGrid({ items, onPick, testPrefix = 'game-' }: { items: CardI
         >
           {/* glass highlight */}
           <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
-          {it.tag && <span className={`absolute rounded-full bg-white/90 font-black text-slate-900 ${c ? 'left-2 top-2 px-2 text-[9px]' : 'left-4 top-4 px-2.5 py-0.5 text-xs'}`}>{it.tag}</span>}
+          {it.tag && <span className={`absolute rounded-full bg-white/90 font-black text-slate-900 ${c ? 'left-2 top-2 px-2 text-caption' : 'left-4 top-4 px-2.5 py-0.5 text-xs'}`}>{it.tag}</span>}
           <span className="relative flex flex-1 items-center justify-center">{it.art}</span>
           <b className={`relative block font-black leading-tight drop-shadow ${c ? 'text-base' : 'text-2xl'}`}>{it.en}</b>
-          <small className={`relative block font-semibold text-white/85 ${c ? 'text-[10px] leading-tight' : 'text-sm'}`}>{it.vi}</small>
+          <small className={`relative block font-semibold text-white/85 ${c ? 'text-caption leading-tight' : 'text-sm'}`}>{it.vi}</small>
         </button>
       ))}
     </div>

@@ -51,7 +51,7 @@ function Thermometer({ t, c }: { t: number; c: boolean }) {
       </div>
       <div>
         <b className={`block font-black ${c ? 'text-lg' : 'text-2xl'}`}>{t > 0 ? '+' : ''}{t}°C</b>
-        <small className={`block font-bold ${hot ? 'text-red-300' : cold ? 'text-sky-200' : 'text-emerald-200'} ${c ? 'text-[10px]' : 'text-xs'}`}>
+        <small className={`block font-bold ${hot ? 'text-red-300' : cold ? 'text-sky-200' : 'text-emerald-200'} ${c ? 'text-caption' : 'text-xs'}`}>
           {hot ? '🔥 HOT · Nóng' : cold ? '🥶 COLD · Lạnh' : '😊 NICE · Dễ chịu'}
         </small>
       </div>
@@ -242,7 +242,7 @@ export function SurfaceWorld({ id, onBack, onStar, onSay }: { id: WorldId; onBac
         <BackButton onBack={onBack} label="SPACE" />
         <div className={`rounded-2xl bg-slate-900/80 font-black ${c ? 'px-3 py-1 text-base' : 'px-5 py-2 text-3xl'}`}>
           {planet.englishName}
-          <small className={`block font-bold text-sky-200 ${c ? 'text-[10px]' : 'text-sm'}`}>{planet.vietnameseName}</small>
+          <small className={`block font-bold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>{planet.vietnameseName}</small>
         </div>
       </div>
 
@@ -257,13 +257,13 @@ export function SurfaceWorld({ id, onBack, onStar, onSay }: { id: WorldId; onBac
         <Thermometer t={w.tempC} c={c} />
         <div className={`rounded-2xl bg-slate-900/80 ${c ? 'px-2 py-1' : 'px-3 py-2'}`}>
           <b className={`block font-black ${c ? 'text-xs' : 'text-base'}`}>🕐 1 day: {w.day.en}</b>
-          <small className={`block font-semibold text-sky-200 ${c ? 'text-[10px]' : 'text-xs'}`}>{w.day.vi}</small>
+          <small className={`block font-semibold text-sky-200 ${c ? 'text-caption' : 'text-xs'}`}>{w.day.vi}</small>
           <b className={`mt-1 block font-black ${c ? 'text-xs' : 'text-base'}`}>📅 1 year: {w.year.en}</b>
-          <small className={`block font-semibold text-sky-200 ${c ? 'text-[10px]' : 'text-xs'}`}>{w.year.vi}</small>
+          <small className={`block font-semibold text-sky-200 ${c ? 'text-caption' : 'text-xs'}`}>{w.year.vi}</small>
         </div>
         <div className={`rounded-2xl bg-slate-900/80 ${c ? 'px-2 py-1' : 'px-3 py-2'}`}>
           <b className={`block font-black ${c ? 'text-xs' : 'text-base'}`}>🦘 Gravity ×{w.gravity}</b>
-          <small className={`block font-semibold text-sky-200 ${c ? 'text-[10px]' : 'text-xs'}`}>{w.gravity < 0.6 ? 'Nhảy cao hơn Trái Đất!' : w.gravity > 1.5 ? 'Nặng hơn, khó nhảy!' : 'Gần giống Trái Đất'}</small>
+          <small className={`block font-semibold text-sky-200 ${c ? 'text-caption' : 'text-xs'}`}>{w.gravity < 0.6 ? 'Nhảy cao hơn Trái Đất!' : w.gravity > 1.5 ? 'Nặng hơn, khó nhảy!' : 'Gần giống Trái Đất'}</small>
         </div>
       </div>
       )}
@@ -303,7 +303,7 @@ export function SurfaceWorld({ id, onBack, onStar, onSay }: { id: WorldId; onBac
 
       {tv && (
         <button onClick={() => setTv(false)} data-testid="weather-tv" className="absolute inset-0 z-40 flex items-center justify-center bg-black/60">
-          <div className={`animate-word-pop relative rounded-[2rem] border-[10px] border-slate-700 bg-gradient-to-b from-sky-700 to-blue-950 shadow-2xl ${c ? 'w-[92vw] p-3' : 'w-[640px] p-6'}`}>
+          <div className={`animate-word-pop relative rounded-card border-[10px] border-slate-700 bg-gradient-to-b from-sky-700 to-blue-950 shadow-2xl ${c ? 'w-[92vw] p-3' : 'w-[640px] p-6'}`}>
             <div className="absolute -top-4 left-4 rounded-md bg-rose-600 px-3 py-0.5 text-sm font-black">● SPACE WEATHER</div>
             <div className="flex items-center gap-4">
               <CaptainStar size={c ? 110 : 180} />
@@ -340,7 +340,7 @@ export function SurfaceWorld({ id, onBack, onStar, onSay }: { id: WorldId; onBac
           <div className={`absolute inset-x-3 bottom-3 mx-auto max-w-2xl rounded-3xl bg-black/70 text-left ${c ? 'p-2' : 'p-4'}`}>
             <div className={`font-black ${c ? 'text-base' : 'text-2xl'}`}>📷 {photos[photo].en}</div>
             <div className={`font-semibold text-sky-200 ${c ? 'text-xs' : 'text-lg'}`}>{photos[photo].vi}</div>
-            <div className="mt-1 text-[10px] font-semibold text-white/60">{photos[photo].credit}</div>
+            <div className="mt-1 text-caption font-semibold text-white/60">{photos[photo].credit}</div>
           </div>
           <div className="absolute right-3 top-3 flex gap-2" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
             {photos.length > 1 && (

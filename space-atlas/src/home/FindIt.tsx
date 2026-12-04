@@ -85,7 +85,7 @@ export function FindIt({ tap, onSay, onStar, onExit }: { tap: FindTap | null; on
       {!done && target && (
         <button
           onClick={() => ask(target)}
-          className={`pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center rounded-[2rem] border-2 border-amber-300/70 bg-slate-900/85 shadow-2xl active:scale-95 ${
+          className={`pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center rounded-card border-2 border-amber-300/70 bg-slate-900/85 shadow-2xl active:scale-95 ${
             compact ? 'gap-2 px-3 py-1.5' : 'gap-4 px-6 py-3'
           }`}
           style={{ top: 'max(12px, env(safe-area-inset-top))' }}
@@ -110,7 +110,7 @@ export function FindIt({ tap, onSay, onStar, onExit }: { tap: FindTap | null; on
         </div>
       )}
       {done && (
-        <div className="pointer-events-auto absolute inset-0 flex bg-[#050818]/75" data-testid="find-done">
+        <div className="pointer-events-auto absolute inset-0 flex bg-space-night/75" data-testid="find-done">
           <Done title="You found them all!" sub="Giỏi quá! Con tìm được hết rồi" stars={1} onAgain={again} onBack={onExit} />
         </div>
       )}

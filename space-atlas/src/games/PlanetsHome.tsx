@@ -329,7 +329,7 @@ export function PlanetsHome({
       })}
 
       {/* tray */}
-      <div className="pointer-events-none absolute inset-x-3 rounded-[2rem] border border-white/10 bg-slate-900/60" style={{ top: trayTop, bottom: 8 }} />
+      <div className="pointer-events-none absolute inset-x-3 rounded-card border border-white/10 bg-slate-900/60" style={{ top: trayTop, bottom: 8 }} />
 
       {/* planets */}
       {ids.map((id) => {
@@ -393,7 +393,7 @@ export function PlanetsHome({
           <div className={`font-extrabold tracking-wide text-white ${compact ? 'text-sm' : 'text-xl'}`}>
             BUILD THE SOLAR SYSTEM <span data-testid="build-level" className="text-amber-300">{'★'.repeat(level + 1)}{'☆'.repeat(BUILD_LEVELS.length - level - 1)}</span>
           </div>
-          {!(compact && portrait) && <div className={`font-semibold text-slate-300 ${compact ? 'text-[11px]' : 'text-sm'}`}>{PUZZLE_LINES.start.vi}</div>}
+          {!(compact && portrait) && <div className={`font-semibold text-slate-300 ${compact ? 'text-caption' : 'text-sm'}`}>{PUZZLE_LINES.start.vi}</div>}
         </div>
         <button
           onClick={() => onSay(PUZZLE_LINES.start.en, PUZZLE_LINES.start.vi)}

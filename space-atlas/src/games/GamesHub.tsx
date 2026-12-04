@@ -202,7 +202,7 @@ function Quiz({ stars, onBack, onStar, onSay }: { stars: number; onBack: () => v
                   data-testid="quiz-option"
                   data-planet={p}
                   onClick={() => void pick(p)}
-                  className={`relative flex flex-col items-center rounded-[2rem] border-4 bg-slate-900/60 shadow-xl transition active:scale-95 ${
+                  className={`relative flex flex-col items-center rounded-card border-4 bg-slate-900/60 shadow-xl transition active:scale-95 ${
                     L.compact ? (L.portrait ? 'w-[112px] gap-1 p-2' : 'w-[132px] gap-1 p-2') : 'w-52 gap-3 p-5 lg:w-60'
                   } ${
                     good ? 'scale-110 border-amber-300 bg-amber-400/25' : bad ? 'border-transparent opacity-40' : hint ? 'animate-pulse border-amber-300' : 'border-white/10'
@@ -287,7 +287,7 @@ function LineUp({ stars, onBack, onStar, onSay }: { stars: number; onBack: () =>
     <Screen>
       <TopBar onBack={onBack} stars={stars} middle={<QuestionButton icon="🔢" en={GAME_LINES.lineUp.en} vi="Chạm theo thứ tự từ Mặt Trời ra xa" onSay={onSay} />} />
       {/* the line: Sun + 8 numbered seats */}
-      <div className={`mx-3 flex items-center rounded-[2rem] border border-white/10 bg-slate-900/50 ${c ? 'gap-1 p-1.5' : 'gap-1 p-3 md:gap-2'}`}>
+      <div className={`mx-3 flex items-center rounded-card border border-white/10 bg-slate-900/50 ${c ? 'gap-1 p-1.5' : 'gap-1 p-3 md:gap-2'}`}>
         <PlanetBall2D id="sun" size={c ? 36 : 64} />
         {order.map((_, i) => (
           <div
@@ -323,7 +323,7 @@ function LineUp({ stars, onBack, onStar, onSay }: { stars: number; onBack: () =>
               }`}
             >
               <PlanetBall2D id={p} size={c ? (L.portrait ? 54 : 56) : 84} />
-              <span className={`font-extrabold tracking-wide ${c ? 'text-[11px]' : 'text-base'}`}>{PLANET_MAP[p].englishName}</span>
+              <span className={`font-extrabold tracking-wide ${c ? 'text-caption' : 'text-base'}`}>{PLANET_MAP[p].englishName}</span>
             </button>
           ))}
         </div>

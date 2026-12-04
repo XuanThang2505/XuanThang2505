@@ -118,7 +118,7 @@ export function StoryMode({ stars, onBack, onStar, onSay, onOpenStation }: Props
                 <div className={isNext ? 'animate-glow-ring rounded-full' : ''}>
                   <PlanetBall2D id={id} size={ball} />
                 </div>
-                <span className={`mt-1 font-extrabold ${c ? 'text-[11px]' : 'text-base'}`}>{PLANET_MAP[id].englishName}</span>
+                <span className={`mt-1 font-extrabold ${c ? 'text-caption' : 'text-base'}`}>{PLANET_MAP[id].englishName}</span>
                 <span className="absolute -right-1 -top-1">{isDone ? <Crystal size={c ? 22 : 34} /> : locked ? <span className={c ? 'text-lg' : 'text-3xl'}>🔒</span> : null}</span>
               </button>
             )

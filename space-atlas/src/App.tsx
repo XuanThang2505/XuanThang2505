@@ -388,7 +388,7 @@ export default function App() {
   )
 
   return (
-    <div className="relative h-[100dvh] w-screen touch-none select-none overflow-hidden bg-[#050818] font-nunito">
+    <div className="relative h-[100dvh] w-screen touch-none select-none overflow-hidden bg-space-night font-nunito">
       {started && door === 'space' && (
       <ScreenGuard name="space" onLeave={goHome}>
       <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-6xl"><span className="animate-float">🚀</span></div>}>
@@ -423,7 +423,7 @@ export default function App() {
       )}
 
       {started && gamesOpen && (
-        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">🚀</span></div>}>
+        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-space-deep text-6xl"><span className="animate-float">🚀</span></div>}>
           <ScreenGuard name={`games-${door}`} onLeave={() => closeGames(false)}>
             <GamesHub key={door} section={door as 'play' | 'me'} extras={settings.extras} stars={stars} onStar={addStar} onClose={closeGames} onSay={say} />
           </ScreenGuard>
@@ -431,7 +431,7 @@ export default function App() {
       )}
 
       {started && door === 'stars' && (
-        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">✨</span></div>}>
+        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-space-deep text-6xl"><span className="animate-float">✨</span></div>}>
           <ScreenGuard name="stars" onLeave={goHome}>
             <SkyHub stars={stars} onStar={addStar} onBack={goHome} onSay={say} />
           </ScreenGuard>
@@ -439,7 +439,7 @@ export default function App() {
       )}
 
       {started && door === 'space' && explore && (
-        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">🚀</span></div>}>
+        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-space-deep text-6xl"><span className="animate-float">🚀</span></div>}>
           <ScreenGuard name={`explore-${explore.kind}`} onLeave={closeExplore}>
             <ExploreHost explore={explore} stars={stars} onClose={closeExplore} onStar={addStar} onSay={say} />
           </ScreenGuard>
@@ -447,7 +447,7 @@ export default function App() {
       )}
 
       {started && door === 'space' && bedtime && (
-        <div className="pointer-events-none absolute inset-0 z-20 bg-[#020617]/40 font-nunito">
+        <div className="pointer-events-none absolute inset-0 z-20 bg-space-dusk/40 font-nunito">
           <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-slate-900/80 px-4 py-1 text-lg font-black text-sky-100">🌙 Bedtime · Giờ đi ngủ</div>
           <button
             data-testid="bedtime-stop"
@@ -513,7 +513,7 @@ export default function App() {
             setSleeping(false)
             void ensureAudio()
           }}
-          className="absolute inset-0 z-[70] flex flex-col items-center justify-center gap-3 bg-[#03040f] font-nunito text-white"
+          className="absolute inset-0 z-[70] flex flex-col items-center justify-center gap-3 bg-space-black font-nunito text-white"
         >
           <span className="text-7xl">😴</span>
           <span className="text-3xl font-black">Cosmo is sleeping…</span>

@@ -71,7 +71,7 @@ export function StarPictures({ stars, onBack, onStar, onSay }: { stars: number; 
                   {ok ? '⭐ ' : ''}
                   {c.name.en.replace('!', '')}
                 </b>
-                <small className={`font-semibold text-sky-300 ${c0 ? 'text-[9px]' : 'text-xs'}`}>
+                <small className={`font-semibold text-sky-300 ${c0 ? 'text-caption' : 'text-xs'}`}>
                   {c.name.vi} · {c.stars.length} ★
                 </small>
               </button>
@@ -143,7 +143,7 @@ function Connect({ c, stars, onBack, onNext, onStar, onSay }: { c: Constellation
             <div className={`font-black ${c0 ? 'text-lg' : 'text-4xl'}`}>
               {c.figure} {c.name.en.replace('!', '')}
             </div>
-            <div className={`font-semibold text-sky-300 ${c0 ? 'text-[10px]' : 'text-sm'}`}>
+            <div className={`font-semibold text-sky-300 ${c0 ? 'text-caption' : 'text-sm'}`}>
               {c.name.vi} · {c.real}
             </div>
           </div>
