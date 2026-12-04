@@ -176,7 +176,7 @@ function FactsPanel({ planet, flying, L, onFact }: Pick<Props, 'planet' | 'flyin
           <span className={c ? 'text-xl' : 'text-2xl'}>{icon}</span>
           <span className="min-w-0 leading-tight">
             <b className={`block font-extrabold text-white ${c ? 'text-[13px]' : 'text-sm'}`}>{en}</b>
-            <small className="block text-[11px] font-semibold text-slate-300">{vi}</small>
+            <small className="block text-caption font-semibold text-slate-300">{vi}</small>
           </span>
         </button>
       ))}
@@ -286,7 +286,7 @@ function VocabCards({
         >
           <span className={`${c ? 'text-2xl' : 'text-4xl'} ${active ? 'animate-wiggle' : ''}`}>{w.icon}</span>
           <span className={`font-extrabold leading-tight tracking-wide text-white ${c ? 'text-[13px]' : 'text-lg'}`}>{w.word}</span>
-          <span className={`font-semibold leading-tight text-slate-300 ${c ? 'text-[10px]' : 'text-sm'}`}>{w.vi}</span>
+          <span className={`font-semibold leading-tight text-slate-300 ${c ? 'text-caption' : 'text-sm'}`}>{w.vi}</span>
         </button>
       )
     }
@@ -301,7 +301,7 @@ function VocabCards({
         <span className={`${c ? 'text-2xl' : 'text-4xl'} ${active ? 'animate-wiggle' : ''}`}>{w.icon}</span>
         <span className="flex flex-col leading-tight">
           <span className={`font-extrabold tracking-wide text-white ${c ? 'text-[14px]' : 'text-xl'}`}>{w.word}</span>
-          <span className={`font-semibold text-slate-300 ${c ? 'text-[10px]' : 'text-sm'}`}>{w.vi}</span>
+          <span className={`font-semibold text-slate-300 ${c ? 'text-caption' : 'text-sm'}`}>{w.vi}</span>
         </span>
       </button>
     )
@@ -326,7 +326,7 @@ function VocabCards({
         <span className={`font-extrabold tracking-wide text-white ${c ? (L.portrait ? 'text-[12px]' : 'text-[12px]') : 'text-base'}`}>
           {c && L.portrait ? 'SIZE' : 'SIZE COMPARE'}
         </span>
-        <span className={`font-semibold text-slate-300 ${c ? 'text-[10px]' : 'text-xs'}`}>{c ? 'So sánh' : 'So sánh kích thước'}</span>
+        <span className={`font-semibold text-slate-300 ${c ? 'text-caption' : 'text-xs'}`}>{c ? 'So sánh' : 'So sánh kích thước'}</span>
       </span>
     </button>
   )
@@ -405,7 +405,7 @@ function PlanetDock({ currentId, onSelectPlanet, onOpenGames, stars, L }: Pick<P
   const label = (active: boolean, text: string) =>
     (!c || active) && (
       <span
-        className={`mt-0.5 whitespace-nowrap rounded-full px-1.5 font-extrabold leading-tight tracking-wide ${c ? 'text-[10px]' : 'text-[11px] lg:text-xs'} ${
+        className={`mt-0.5 whitespace-nowrap rounded-full px-1.5 font-extrabold leading-tight tracking-wide ${c ? 'text-caption' : 'text-caption lg:text-xs'} ${
           active ? 'bg-amber-400 text-slate-900' : 'text-white/85'
         }`}
       >
@@ -418,7 +418,7 @@ function PlanetDock({ currentId, onSelectPlanet, onOpenGames, stars, L }: Pick<P
       ref={scroller}
       data-testid="dock"
       className={`no-scrollbar pointer-events-auto flex max-w-full items-end overflow-x-auto overflow-y-hidden border border-white/10 bg-slate-900/85 shadow-2xl ${
-        c ? 'gap-1 rounded-[1.5rem] px-2 pb-1 pt-1.5' : 'gap-1 rounded-[2rem] px-3 pb-2 pt-3 lg:gap-2'
+        c ? 'gap-1 rounded-[1.5rem] px-2 pb-1 pt-1.5' : 'gap-1 rounded-card px-3 pb-2 pt-3 lg:gap-2'
       }`}
     >
       <button
@@ -432,7 +432,7 @@ function PlanetDock({ currentId, onSelectPlanet, onOpenGames, stars, L }: Pick<P
           currentId === 'system' ? label(true, 'SOLAR SYSTEM') : <span className="h-0" />
         ) : (
           <span
-            className={`mt-1 rounded-full px-2 text-[11px] font-extrabold leading-tight tracking-wide ${
+            className={`mt-1 rounded-full px-2 text-caption font-extrabold leading-tight tracking-wide ${
               currentId === 'system' ? 'bg-amber-400 text-slate-900' : 'text-white/85'
             }`}
           >
@@ -449,8 +449,8 @@ function PlanetDock({ currentId, onSelectPlanet, onOpenGames, stars, L }: Pick<P
         <span className={`flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-700 shadow-lg shadow-sky-500/40 ${ball}`}>
           <span className={c ? 'text-2xl' : 'text-3xl'}>🏠</span>
         </span>
-        {stars > 0 && <span className="absolute -right-0.5 -top-1.5 rounded-full bg-amber-400 px-1.5 text-[11px] font-black text-slate-900 shadow">⭐{stars}</span>}
-        {!c && <span className="mt-1 rounded-full px-2 text-[11px] font-extrabold leading-tight tracking-wide text-white/85">HOME</span>}
+        {stars > 0 && <span className="absolute -right-0.5 -top-1.5 rounded-full bg-amber-400 px-1.5 text-caption font-black text-slate-900 shadow">⭐{stars}</span>}
+        {!c && <span className="mt-1 rounded-full px-2 text-caption font-extrabold leading-tight tracking-wide text-white/85">HOME</span>}
       </button>
       {PLANETS.map((p) => {
         const active = p.id === currentId
@@ -778,7 +778,7 @@ export function IPadHUD(props: Props) {
         }`}
       >
         <div className={`font-extrabold text-white ${c ? 'text-[15px]' : 'text-xl'}`}>{planet.compare.en}</div>
-        <div className={`font-semibold text-sky-100 ${c ? 'text-[11px]' : 'text-sm'}`}>{planet.compare.vi}</div>
+        <div className={`font-semibold text-sky-100 ${c ? 'text-caption' : 'text-sm'}`}>{planet.compare.vi}</div>
       </div>
     ) : null
 

@@ -51,7 +51,7 @@ export function StarStory({ stars, onBack, onSay }: { stars: number; onBack: () 
   const size = Math.max(220, Math.min(L.w - 24, L.h - (c0 ? 140 : 220), 680))
   return (
     <Screen>
-      <div className="absolute inset-0 bg-[#020617]" />
+      <div className="absolute inset-0 bg-space-dusk" />
       <div className="relative z-10">
         <TopBar onBack={onBack} stars={stars} middle={<div className={`font-black text-indigo-200 ${c0 ? 'text-lg' : 'text-3xl'}`}>Star stories 🌙</div>} />
       </div>

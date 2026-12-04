@@ -51,12 +51,12 @@ export function DolphinGame(props: { stars: number; onBack: () => void; onStar: 
                 playPop()
                 setLevel(lv.l)
               }}
-              className={`relative flex flex-col items-center justify-center rounded-[2rem] border-2 border-white/25 bg-gradient-to-br ${lv.cls} shadow-xl active:scale-95 ${c ? 'h-28 w-28 p-2' : 'h-48 w-52 p-3'}`}
+              className={`relative flex flex-col items-center justify-center rounded-card border-2 border-white/25 bg-gradient-to-br ${lv.cls} shadow-xl active:scale-95 ${c ? 'h-28 w-28 p-2' : 'h-48 w-52 p-3'}`}
             >
               <span className={`absolute left-3 top-2 rounded-full bg-black/25 px-2 font-black ${c ? 'text-xs' : 'text-base'}`}>{lv.l}</span>
               <span className={c ? 'text-4xl' : 'text-6xl'}>{lv.icon}</span>
               <b className={`font-black leading-tight ${c ? 'text-sm' : 'text-2xl'}`}>{lv.en}</b>
-              <small className={`font-semibold text-white/85 ${c ? 'text-[11px]' : 'text-base'}`}>{lv.vi}</small>
+              <small className={`font-semibold text-white/85 ${c ? 'text-caption' : 'text-base'}`}>{lv.vi}</small>
             </button>
           ))}
         </div>

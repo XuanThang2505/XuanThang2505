@@ -44,8 +44,8 @@ export function StickerBook({ stars, onBack, onSay }: { stars: number; onBack: (
                 }`}
               >
                 <span className={`${c ? 'text-4xl' : 'text-6xl'} ${has ? '' : 'opacity-20 grayscale'}`}>{has ? st.emoji : '❔'}</span>
-                <span className={`mt-0.5 font-extrabold tracking-wide ${c ? 'text-[11px]' : 'text-sm'}`}>{has ? st.en : `${(i + 1) * STARS_PER_STICKER} ⭐`}</span>
-                {has && !c && <span className="text-[11px] font-semibold text-white/75">{st.vi}</span>}
+                <span className={`mt-0.5 font-extrabold tracking-wide ${c ? 'text-caption' : 'text-sm'}`}>{has ? st.en : `${(i + 1) * STARS_PER_STICKER} ⭐`}</span>
+                {has && !c && <span className="text-caption font-semibold text-white/75">{st.vi}</span>}
               </button>
             )
           })}

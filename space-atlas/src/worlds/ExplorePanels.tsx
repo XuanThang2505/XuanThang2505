@@ -59,7 +59,7 @@ export function AgePanel({ stars, onBack, onSay }: { stars: number; onBack: () =
               <span>
                 <b className={`block font-black ${c ? 'text-sm' : 'text-xl'}`}>{PLANET_MAP[id].englishName}</b>
                 <span className={`block font-black text-amber-300 ${c ? 'text-xl' : 'text-4xl'}`}>{fmt(on(id))}</span>
-                <small className={`font-semibold text-sky-200 ${c ? 'text-[10px]' : 'text-sm'}`}>tuổi {on(id) < 1 ? '(chưa tròn 1!)' : ''}</small>
+                <small className={`font-semibold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>tuổi {on(id) < 1 ? '(chưa tròn 1!)' : ''}</small>
               </span>
             </button>
           ))}
@@ -84,7 +84,7 @@ export function Passport({ stars, onBack, onSay }: { stars: number; onBack: () =
     <Screen>
       <TopBar onBack={onBack} stars={stars} middle={<div className={`font-black ${c ? 'text-lg' : 'text-4xl'}`}>Space passport 🛂</div>} />
       <div className="flex flex-1 items-center justify-center overflow-y-auto px-3 pb-3">
-        <div className={`rounded-[2rem] border-4 border-amber-200/70 bg-gradient-to-br from-indigo-900 to-blue-950 shadow-2xl ${c ? 'p-3' : 'p-8'}`}>
+        <div className={`rounded-card border-4 border-amber-200/70 bg-gradient-to-br from-indigo-900 to-blue-950 shadow-2xl ${c ? 'p-3' : 'p-8'}`}>
           <div className={`mb-3 text-center font-black tracking-widest text-amber-200 ${c ? 'text-sm' : 'text-2xl'}`}>🌌 SPACE PASSPORT · {stamps.length}/9</div>
           <div className={`grid ${c ? 'grid-cols-4 gap-2' : 'grid-cols-4 gap-5'}`}>
             {WORLD_IDS.map((id, i) => {
@@ -94,7 +94,7 @@ export function Passport({ stars, onBack, onSay }: { stars: number; onBack: () =
                   <div className={has ? '' : 'opacity-25 grayscale'}>
                     <PlanetBall2D id={id} size={c ? 34 : 64} />
                   </div>
-                  <span className={`mt-1 font-black ${has ? 'text-rose-300' : 'text-white/40'} ${c ? 'text-[9px]' : 'text-sm'}`}>{has ? `✓ ${PLANET_MAP[id].englishName}` : PLANET_MAP[id].englishName}</span>
+                  <span className={`mt-1 font-black ${has ? 'text-rose-300' : 'text-white/40'} ${c ? 'text-caption' : 'text-sm'}`}>{has ? `✓ ${PLANET_MAP[id].englishName}` : PLANET_MAP[id].englishName}</span>
                 </div>
               )
             })}
@@ -103,7 +103,7 @@ export function Passport({ stars, onBack, onSay }: { stars: number; onBack: () =
               return (
                 <div className={`flex flex-col items-center justify-center rounded-2xl border-4 ${has ? 'border-rose-400 bg-white/10' : 'border-dashed border-white/20'} ${c ? 'h-20 w-20' : 'h-36 w-36'}`}>
                   <div className={`rounded-full bg-[radial-gradient(circle_at_35%_35%,#f5f5f4,#a8a29e_55%,#57534e)] ${has ? '' : 'opacity-25'}`} style={{ width: c ? 30 : 56, height: c ? 30 : 56 }} />
-                  <span className={`mt-1 font-black ${has ? 'text-rose-300' : 'text-white/40'} ${c ? 'text-[9px]' : 'text-sm'}`}>{has ? '✓ MOON' : 'MOON'}</span>
+                  <span className={`mt-1 font-black ${has ? 'text-rose-300' : 'text-white/40'} ${c ? 'text-caption' : 'text-sm'}`}>{has ? '✓ MOON' : 'MOON'}</span>
                 </div>
               )
             })()}

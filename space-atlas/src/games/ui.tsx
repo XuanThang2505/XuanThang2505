@@ -81,7 +81,7 @@ export function QuestionButton({ icon, en, vi, onSay }: { icon: string; en: stri
       <span className={compact ? 'text-2xl' : 'text-4xl'}>{icon}</span>
       <span className="min-w-0">
         <b className={`block font-extrabold leading-tight ${compact ? 'text-base' : 'text-2xl md:text-3xl'}`}>{en}</b>
-        <small className={`block font-semibold text-slate-300 ${compact ? 'text-[11px] leading-tight' : 'text-base'}`}>{vi}</small>
+        <small className={`block font-semibold text-slate-300 ${compact ? 'text-caption leading-tight' : 'text-base'}`}>{vi}</small>
       </span>
       <span className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 ${compact ? 'h-9 w-9 text-base' : 'h-11 w-11 text-xl'}`}>🔊</span>
     </button>

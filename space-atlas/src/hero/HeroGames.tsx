@@ -81,7 +81,7 @@ export function Graduation({ stars, onBack, onSay, onComplete }: P & { onComplet
           </span>
         ))}
         {/* the hero card, like a comic-book cover */}
-        <div data-testid="hero-card" className={`animate-word-pop relative flex items-center rounded-[2rem] border-8 border-amber-300 bg-gradient-to-br from-sky-500 via-blue-700 to-indigo-900 shadow-[0_0_60px_rgba(251,191,36,0.45)] ${c ? 'gap-2 p-3' : 'gap-6 p-6'}`}>
+        <div data-testid="hero-card" className={`animate-word-pop relative flex items-center rounded-card border-8 border-amber-300 bg-gradient-to-br from-sky-500 via-blue-700 to-indigo-900 shadow-[0_0_60px_rgba(251,191,36,0.45)] ${c ? 'gap-2 p-3' : 'gap-6 p-6'}`}>
           <div className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-full bg-rose-600 px-4 py-1 font-black tracking-widest text-white shadow-lg">SPACE GUARDIANS</div>
           {meStore.get().photo ? <MeAstronaut size={c ? 150 : 280} suit="hero" cheer /> : <CaptainStar size={c ? 140 : 260} cheer />}
           <div className="flex flex-col items-center gap-2 text-center">
@@ -271,7 +271,7 @@ export function HeroSuit({ stars, onBack, onStar, onSay }: P) {
   const chip = c ? 40 : 60
   const colors = (key: 'suit' | 'cape' | 'mask' | 'shield', title: string) => (
     <div className="flex flex-col items-center gap-1">
-      <div className={`font-extrabold text-sky-200 ${c ? 'text-[11px]' : 'text-base'}`}>{title}</div>
+      <div className={`font-extrabold text-sky-200 ${c ? 'text-caption' : 'text-base'}`}>{title}</div>
       <div className={`flex flex-wrap justify-center ${c ? 'gap-1' : 'gap-2'}`}>
         {HERO_COLORS.map((col, i) => (
           <button
@@ -304,7 +304,7 @@ export function HeroSuit({ stars, onBack, onStar, onSay }: P) {
           {colors('mask', 'MASK · Mặt nạ')}
           {colors('shield', 'SHIELD · Khiên')}
           <div className="flex flex-col items-center gap-1">
-            <div className={`font-extrabold text-sky-200 ${c ? 'text-[11px]' : 'text-base'}`}>EMBLEM · Biểu tượng</div>
+            <div className={`font-extrabold text-sky-200 ${c ? 'text-caption' : 'text-base'}`}>EMBLEM · Biểu tượng</div>
             <div className={`flex ${c ? 'gap-1.5' : 'gap-3'}`}>
               {EMBLEMS.map((e) => (
                 <button
@@ -388,13 +388,13 @@ export function KindChoices({ stars, onBack, onStar, onSay }: P) {
         key={good ? 'g' : 'b'}
         data-testid={good ? 'kind-good' : 'kind-bad'}
         onClick={() => void choose(good)}
-        className={`flex flex-col items-center justify-center rounded-[2rem] border-4 bg-white/95 text-slate-900 shadow-xl transition active:scale-95 ${
+        className={`flex flex-col items-center justify-center rounded-card border-4 bg-white/95 text-slate-900 shadow-xl transition active:scale-95 ${
           !good && faded ? 'scale-90 opacity-30' : ''
         } ${good && cheer ? 'animate-word-pop border-amber-400' : 'border-white/40'} ${c ? 'w-36 gap-1 p-2' : 'w-64 gap-2 p-5'}`}
       >
         <span className={c ? 'text-5xl' : 'text-8xl'}>{a.icon}</span>
         <b className={`font-black leading-tight ${c ? 'text-sm' : 'text-2xl'}`}>{a.en}</b>
-        <small className={`font-semibold text-slate-500 ${c ? 'text-[11px]' : 'text-base'}`}>{a.vi}</small>
+        <small className={`font-semibold text-slate-500 ${c ? 'text-caption' : 'text-base'}`}>{a.vi}</small>
       </button>
     )
   }

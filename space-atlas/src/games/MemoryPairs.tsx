@@ -166,7 +166,7 @@ export function MemoryPairs({ stars, onBack, onStar, onSay }: { stars: number; o
                       }`}
                     >
                       <PlanetBall2D id={id} size={card * 0.58} />
-                      <span className={`font-extrabold tracking-wide text-white ${card < 90 ? 'text-[10px]' : 'text-sm'}`}>{PLANET_MAP[id].englishName}</span>
+                      <span className={`font-extrabold tracking-wide text-white ${card < 90 ? 'text-caption' : 'text-sm'}`}>{PLANET_MAP[id].englishName}</span>
                     </div>
                   </div>
                 </button>

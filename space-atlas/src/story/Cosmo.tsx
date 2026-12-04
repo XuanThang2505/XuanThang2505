@@ -210,7 +210,7 @@ export function Bubble({ en, vi, onTap, compact }: { en: string; vi: string; onT
       className={`relative max-w-full rounded-3xl bg-white text-left text-slate-900 shadow-2xl active:scale-95 ${compact ? 'px-3 py-2' : 'px-6 py-4'}`}
     >
       <b className={`block font-black leading-tight ${compact ? 'text-base' : 'text-3xl'}`}>{en}</b>
-      <small className={`block font-semibold text-slate-500 ${compact ? 'text-[11px] leading-tight' : 'text-lg'}`}>{vi}</small>
+      <small className={`block font-semibold text-slate-500 ${compact ? 'text-caption leading-tight' : 'text-lg'}`}>{vi}</small>
       <span className="absolute -bottom-2 left-8 h-4 w-4 rotate-45 bg-white" />
     </button>
   )

@@ -154,10 +154,10 @@ export function MeScreen({ stars, onBack, onSay }: { stars: number; onBack: () =
         </div>
         <div className={`flex flex-col items-center ${c ? 'gap-2' : 'gap-4'}`}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`font-extrabold text-sky-200 ${c ? 'text-[11px]' : 'text-base'}`}>SUIT · Bộ đồ</div>
+            <div className={`font-extrabold text-sky-200 ${c ? 'text-caption' : 'text-base'}`}>SUIT · Bộ đồ</div>
             <div className="flex gap-2">
               {SUITS.map((s) => (
-                <button key={s.id} data-testid={`suit-${s.id}`} onClick={() => set({ suit: s.id }, s.en)} className={`${opt(me.suit === s.id)} flex-col ${c ? 'h-16 w-24 text-[10px]' : 'h-24 w-36 text-sm'}`}>
+                <button key={s.id} data-testid={`suit-${s.id}`} onClick={() => set({ suit: s.id }, s.en)} className={`${opt(me.suit === s.id)} flex-col ${c ? 'h-16 w-24 text-caption' : 'h-24 w-36 text-sm'}`}>
                   <span className={c ? 'text-2xl' : 'text-4xl'}>{s.icon}</span>
                   {s.en}
                 </button>
@@ -165,7 +165,7 @@ export function MeScreen({ stars, onBack, onSay }: { stars: number; onBack: () =
             </div>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <div className={`font-extrabold text-sky-200 ${c ? 'text-[11px]' : 'text-base'}`}>PATCH · Huy hiệu</div>
+            <div className={`font-extrabold text-sky-200 ${c ? 'text-caption' : 'text-base'}`}>PATCH · Huy hiệu</div>
             <div className="flex gap-1.5">
               {PATCHES.map((p) => (
                 <button key={p} onClick={() => set({ patch: p })} className={opt(me.patch === p)} style={{ width: c ? 42 : 58, height: c ? 42 : 58, fontSize: c ? 22 : 30 }}>
@@ -195,7 +195,7 @@ export function MeScreen({ stars, onBack, onSay }: { stars: number; onBack: () =
           </div>
           {/* grown-up area */}
           <div className={`mt-1 flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-black/25 ${c ? 'p-2' : 'p-3'}`}>
-            <div className={`font-bold text-amber-200 ${c ? 'text-[11px]' : 'text-sm'}`}>👨‍👩‍👧 Bố mẹ: giữ nút 2 giây để chọn ảnh của bé (ảnh chỉ lưu trên iPad này)</div>
+            <div className={`font-bold text-amber-200 ${c ? 'text-caption' : 'text-sm'}`}>👨‍👩‍👧 Bố mẹ: giữ nút 2 giây để chọn ảnh của bé (ảnh chỉ lưu trên iPad này)</div>
             <div className="flex flex-wrap justify-center gap-2">
               <HoldButton testid="me-photo" onDone={() => fileInput.current?.click()}>
                 📷 {me.photo ? 'Đổi ảnh' : 'Thêm ảnh của bé'}

@@ -58,11 +58,11 @@ export function WhyPanel({ id, stars, onBack, onSay }: { id: PlanetId; stars: nu
               className={`rounded-[26px] border text-left shadow-xl transition-colors active:scale-[0.98] ${open === i ? 'border-amber-300/80 bg-gradient-to-br from-sky-500/90 to-indigo-700/90' : 'border-white/15 bg-slate-900/80'} ${c ? 'px-3 py-2' : 'px-6 py-4'}`}
             >
               <b className={`block font-black ${c ? 'text-base' : 'text-2xl'}`}>❓ {x.q.en}</b>
-              <small className={`block font-semibold text-sky-200 ${c ? 'text-[11px]' : 'text-base'}`}>{x.q.vi}</small>
+              <small className={`block font-semibold text-sky-200 ${c ? 'text-caption' : 'text-base'}`}>{x.q.vi}</small>
               {open === i && (
                 <div data-testid="why-answer" className={`animate-word-pop mt-2 rounded-2xl bg-white/10 ${c ? 'p-2' : 'p-3'}`}>
                   <b className={`block font-extrabold text-amber-200 ${c ? 'text-sm' : 'text-xl'}`}>🤖 {x.a.en}</b>
-                  <small className={`block font-semibold text-white/85 ${c ? 'text-[11px]' : 'text-base'}`}>{x.a.vi}</small>
+                  <small className={`block font-semibold text-white/85 ${c ? 'text-caption' : 'text-base'}`}>{x.a.vi}</small>
                 </div>
               )}
             </button>
@@ -135,7 +135,7 @@ export function PlanetVS({ first, stars, onBack, onSay }: { first?: PlanetId; st
         </span>
       </span>
       <b className={`font-black ${c ? 'text-sm' : 'text-2xl'}`}>{PLANET_MAP[id].englishName}</b>
-      <small className={`font-semibold text-sky-200 ${c ? 'text-[10px]' : 'text-sm'}`}>{PLANET_MAP[id].vietnameseName}</small>
+      <small className={`font-semibold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>{PLANET_MAP[id].vietnameseName}</small>
     </button>
   )
   return (
@@ -168,14 +168,14 @@ export function PlanetVS({ first, stars, onBack, onSay }: { first?: PlanetId; st
                   { id: b, v: vb },
                 ].map((x, i) => (
                   <div key={i} className="mt-1 flex items-center gap-2">
-                    <span className={`w-16 shrink-0 font-bold text-white/80 ${c ? 'text-[10px]' : 'text-sm'}`}>{PLANET_MAP[x.id].englishName}</span>
+                    <span className={`w-16 shrink-0 font-bold text-white/80 ${c ? 'text-caption' : 'text-sm'}`}>{PLANET_MAP[x.id].englishName}</span>
                     <span className={`relative flex-1 overflow-hidden rounded-full bg-white/10 ${c ? 'h-3' : 'h-5'}`}>
                       <span
                         className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ${r.key === 'temp' ? (x.v > 50 ? 'bg-gradient-to-r from-amber-400 to-rose-500' : 'bg-gradient-to-r from-sky-300 to-cyan-500') : i === 0 ? 'bg-gradient-to-r from-sky-400 to-blue-600' : 'bg-gradient-to-r from-fuchsia-400 to-violet-600'}`}
                         style={{ width: `${grow ? Math.max(3, Math.min(100, n(x.v) * 100)) : 0}%` }}
                       />
                     </span>
-                    <span className={`w-20 shrink-0 text-right font-black ${c ? 'text-[11px]' : 'text-base'}`}>{r.label(x.v)}</span>
+                    <span className={`w-20 shrink-0 text-right font-black ${c ? 'text-caption' : 'text-base'}`}>{r.label(x.v)}</span>
                   </div>
                 ))}
               </button>
@@ -186,11 +186,11 @@ export function PlanetVS({ first, stars, onBack, onSay }: { first?: PlanetId; st
           {IDS.map((id) => (
             <button key={id} data-testid={`vs-pick-${id}`} onClick={() => pick(id)} className={`flex shrink-0 flex-col items-center rounded-2xl ${id === a || id === b ? 'bg-white/15' : ''} ${c ? 'p-1' : 'p-2'}`}>
               <PlanetBall2D id={id} size={c ? 30 : 46} />
-              <span className={`font-bold ${c ? 'text-[9px]' : 'text-xs'}`}>{PLANET_MAP[id].englishName}</span>
+              <span className={`font-bold ${c ? 'text-caption' : 'text-xs'}`}>{PLANET_MAP[id].englishName}</span>
             </button>
           ))}
         </div>
-        <div className={`font-semibold text-sky-200 ${c ? 'text-[10px]' : 'text-sm'}`}>Chạm một ô để đổi hành tinh · chạm một dòng để nghe ai thắng</div>
+        <div className={`font-semibold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>Chạm một ô để đổi hành tinh · chạm một dòng để nghe ai thắng</div>
         </div>
       </div>
     </Screen>

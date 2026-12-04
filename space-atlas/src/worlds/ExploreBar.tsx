@@ -69,7 +69,7 @@ export function ExploreBar({
       } ${c ? 'px-1.5 py-0.5' : 'px-2.5 py-1'}`}
     >
       <span className={c ? 'text-lg leading-none' : 'text-2xl leading-none'}>{icon}</span>
-      <span className={`font-extrabold leading-tight ${c ? 'text-[9px]' : 'text-[11px]'}`}>{label}</span>
+      <span className={`font-extrabold leading-tight ${c ? 'text-caption' : 'text-caption'}`}>{label}</span>
     </button>
   )
   const games = (
@@ -109,7 +109,7 @@ export function ExploreBar({
       btn('ex-time', '⏩', `TIME ${TIME_LABEL[timeScale]}`, onTime, timeScale > 1),
       ...(timeScale > 1
         ? [
-            <span key="years" data-testid="year-counter" className={`pointer-events-none shrink-0 rounded-full bg-sky-600/90 font-black ${c ? 'px-2 text-[11px]' : 'px-3 py-1 text-sm'}`}>
+            <span key="years" data-testid="year-counter" className={`pointer-events-none shrink-0 rounded-full bg-sky-600/90 font-black ${c ? 'px-2 text-caption' : 'px-3 py-1 text-sm'}`}>
               🌍 {years} {years === 1 ? 'year' : 'years'}
             </span>,
           ]

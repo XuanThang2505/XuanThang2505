@@ -54,7 +54,7 @@ export function RobotWorkshop({ stars, onBack, onStar, onSay }: { stars: number;
   const chip = c ? 46 : 68
   const row = (title: string, children: React.ReactNode) => (
     <div className="flex flex-col items-center gap-1">
-      <div className={`font-extrabold text-sky-200 ${c ? 'text-[11px]' : 'text-base'}`}>{title}</div>
+      <div className={`font-extrabold text-sky-200 ${c ? 'text-caption' : 'text-base'}`}>{title}</div>
       <div className={`flex flex-wrap justify-center ${c ? 'gap-1.5' : 'gap-3'}`}>{children}</div>
     </div>
   )

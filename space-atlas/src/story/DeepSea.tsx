@@ -162,7 +162,7 @@ export function DeepSea({ stars, onBack, onStar, onSay }: { stars: number; onBac
             <div className="pointer-events-none absolute inset-x-0 top-[45%] h-[50%]" style={{ backgroundImage: snow, backgroundSize: '220px 220px' }} />
             {/* zone signs */}
             {ZONES.map((z) => (
-              <div key={z.id} className={`pointer-events-none absolute right-3 rounded-full bg-black/30 font-extrabold text-white/80 ${c ? 'px-2 text-[11px]' : 'px-3 py-1 text-sm'}`} style={{ top: `calc(${z.from * 100}% + 8px)` }}>
+              <div key={z.id} className={`pointer-events-none absolute right-3 rounded-full bg-black/30 font-extrabold text-white/80 ${c ? 'px-2 text-caption' : 'px-3 py-1 text-sm'}`} style={{ top: `calc(${z.from * 100}% + 8px)` }}>
                 {z.en}
               </div>
             ))}

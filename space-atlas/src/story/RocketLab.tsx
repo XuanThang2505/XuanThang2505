@@ -181,7 +181,7 @@ export function RocketLab({ stars, onBack, onStar, onSay }: { stars: number; onB
   const chip = c ? 48 : 72
   const row = (title: string, children: React.ReactNode) => (
     <div className="flex flex-col items-center gap-1">
-      <div className={`font-extrabold text-sky-200 ${c ? 'text-[11px]' : 'text-base'}`}>{title}</div>
+      <div className={`font-extrabold text-sky-200 ${c ? 'text-caption' : 'text-base'}`}>{title}</div>
       <div className={`flex flex-wrap justify-center ${c ? 'gap-1.5' : 'gap-3'}`}>{children}</div>
     </div>
   )
@@ -232,7 +232,7 @@ export function RocketLab({ stars, onBack, onStar, onSay }: { stars: number; onB
                 key={p.id}
                 data-testid={`pilot-${p.id}`}
                 onClick={() => pick({ pilot: p.id }, p.en)}
-                className={`flex flex-col items-center justify-center rounded-2xl border-4 bg-white/5 font-extrabold active:scale-90 ${design.pilot === p.id ? 'border-white bg-white/15' : 'border-white/20'} ${c ? 'text-[10px]' : 'text-sm'}`}
+                className={`flex flex-col items-center justify-center rounded-2xl border-4 bg-white/5 font-extrabold active:scale-90 ${design.pilot === p.id ? 'border-white bg-white/15' : 'border-white/20'} ${c ? 'text-caption' : 'text-sm'}`}
                 style={{ width: chip * 1.35, height: chip * 1.2 }}
               >
                 <span className={c ? 'text-2xl' : 'text-4xl'}>{p.id === 'robot' ? '🤖' : p.id === 'dolphin' ? '🐬' : p.id === 'me' ? '🧒' : '🧑‍🚀'}</span>
