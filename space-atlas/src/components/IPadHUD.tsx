@@ -633,6 +633,12 @@ function ParentPanel({
             onChange={(v) => onChange({ ...settings, saver: v })}
           />
           <Toggle
+            label="🐬 Trò thêm ngoài vũ trụ"
+            sub="Đại dương của Splash, siêu anh hùng Captain Star"
+            value={settings.extras}
+            onChange={(v) => onChange({ ...settings, extras: v })}
+          />
+          <Toggle
             label="Đọc thêm tiếng Việt"
             sub={hasViVoice ? 'Đọc nghĩa tiếng Việt sau từ tiếng Anh' : 'Máy chưa có giọng Việt (Cài đặt › Trợ năng › Nội dung được đọc)'}
             value={settings.vietnameseVoice}
