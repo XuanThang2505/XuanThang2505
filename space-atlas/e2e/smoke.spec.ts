@@ -1,8 +1,9 @@
 import { expect, test } from './fixtures'
-import { openHome, openSpace, shot, watchErrors } from './helpers'
+import { openHome, openSpace, shot, skipParentIntro, watchErrors } from './helpers'
 
 test('opens home and the 3D Solar System', async ({ page }) => {
   const errors = watchErrors(page)
+  await skipParentIntro(page)
   await page.goto('./')
   await expect(page.getByRole('button', { name: /TAP TO FLY/ })).toBeVisible({ timeout: 15_000 })
   await shot(page, 'welcome')

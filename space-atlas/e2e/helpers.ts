@@ -12,8 +12,17 @@ export function watchErrors(page: Page) {
   return errors
 }
 
+/** The parent introduction shows only on the very first start; tests skip it unless they test it. */
+export async function skipParentIntro(page: Page) {
+  await page.addInitScript(() => {
+    const s = JSON.parse(localStorage.getItem('space-atlas-settings') ?? '{}')
+    if (!s.onboarded) localStorage.setItem('space-atlas-settings', JSON.stringify({ ...s, onboarded: true }))
+  })
+}
+
 /** Welcome screen → home with its four doors. */
-export async function openHome(page: Page, query = '') {
+export async function openHome(page: Page, query = '', { intro = false } = {}) {
+  if (!intro) await skipParentIntro(page)
   await page.goto('./' + query)
   const start = page.getByRole('button', { name: /TAP TO FLY/ })
   await expect(start).toBeVisible({ timeout: 15_000 })
