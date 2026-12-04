@@ -248,6 +248,12 @@ export function PlanetsHome({
     [drag, layout, unit, ids, placed, onSay, w, h],
   )
 
+  // iOS can take the finger away without a pointerup (a system gesture, a second hand on the
+  // screen): drop the piece back to the tray instead of leaving the game stuck mid-drag.
+  const onLost = (e: React.PointerEvent) => {
+    setDrag((d) => (d && d.pointerId === e.pointerId ? null : d))
+  }
+
   const goLevel = (n: number) => {
     playPop()
     setLevel(n)
@@ -336,7 +342,9 @@ export function PlanetsHome({
           <div
             key={id + round}
             data-piece={id}
+            data-placed={placed[id] ? 'yes' : 'no'}
             onPointerDown={onDown(id)}
+            onLostPointerCapture={onLost}
             className={`absolute select-none ${isDrag ? 'z-20' : 'z-10'} ${hintId === id && !placed[id] ? 'animate-float' : ''} ${
               wrongId === id ? 'animate-wiggle' : ''
             }`}

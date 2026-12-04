@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 const SolarScene = lazy(() => import('./components/SolarScene').then((m) => ({ default: m.SolarScene })))
 import { IPadHUD } from './components/IPadHUD'
 import { WelcomeScreen } from './components/WelcomeScreen'
+import { ScreenGuard } from './components/ScreenGuard'
 import { HomeScreen, type Door } from './components/HomeScreen'
 import { ParentAccess } from './components/IPadHUD'
 const SkyHub = lazy(() => import('./sky/SkyHub'))
@@ -32,6 +33,7 @@ const HomeGames = lazy(() => import('./home/HomeGames'))
 import { FULL_SCREEN_MODES, type HomeMode } from './home/modes'
 import type { FindTap } from './home/FindIt'
 import { setAudioSleeping, ensureAudio, playArrive, playBoing, playPop, playSparkle, playWhoosh, setAudioRebuiltHandler, startMusic, stopMusic, unlockAudio } from './utils/soundEffects'
+import { KEYS, readObject, writeJSON } from './utils/storage'
 
 export interface Settings {
   rate: SpeechRate
@@ -42,17 +44,12 @@ export interface Settings {
   saver: boolean
 }
 
-const SETTINGS_KEY = 'space-atlas-settings'
 const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, vietnameseVoice: false, saver: false }
 /** Nobody touched the screen for this long → the app goes to sleep (nothing is drawn or played). */
 const SLEEP_AFTER_MS = 2 * 60_000
 
 function loadSettings(): Settings {
-  try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') }
-  } catch {
-    return DEFAULT_SETTINGS
-  }
+  return readObject(KEYS.settings, DEFAULT_SETTINGS)
 }
 
 export default function App() {
@@ -87,7 +84,7 @@ export default function App() {
   settingsRef.current = settings
 
   useEffect(() => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+    writeJSON(KEYS.settings, settings)
     setSpeechRate(settings.rate)
   }, [settings])
 
@@ -391,6 +388,7 @@ export default function App() {
   return (
     <div className="relative h-[100dvh] w-screen touch-none select-none overflow-hidden bg-[#050818] font-nunito">
       {started && door === 'space' && (
+      <ScreenGuard name="space" onLeave={goHome}>
       <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-6xl"><span className="animate-float">🚀</span></div>}>
       <SolarScene
         viewId={planetId}
@@ -408,6 +406,7 @@ export default function App() {
         saver={settings.saver}
       />
       </Suspense>
+      </ScreenGuard>
       )}
 
       <AmbientStars on={started && door === 'space' && !sleeping && !settings.saver} />
@@ -423,19 +422,25 @@ export default function App() {
 
       {started && gamesOpen && (
         <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">🚀</span></div>}>
-          <GamesHub key={door} section={door as 'play' | 'me'} stars={stars} onStar={addStar} onClose={closeGames} onSay={say} />
+          <ScreenGuard name={`games-${door}`} onLeave={() => closeGames(false)}>
+            <GamesHub key={door} section={door as 'play' | 'me'} stars={stars} onStar={addStar} onClose={closeGames} onSay={say} />
+          </ScreenGuard>
         </Suspense>
       )}
 
       {started && door === 'stars' && (
         <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">✨</span></div>}>
-          <SkyHub stars={stars} onStar={addStar} onBack={goHome} onSay={say} />
+          <ScreenGuard name="stars" onLeave={goHome}>
+            <SkyHub stars={stars} onStar={addStar} onBack={goHome} onSay={say} />
+          </ScreenGuard>
         </Suspense>
       )}
 
       {started && door === 'space' && explore && (
         <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0d2c] text-6xl"><span className="animate-float">🚀</span></div>}>
-          <ExploreHost explore={explore} stars={stars} onClose={closeExplore} onStar={addStar} onSay={say} />
+          <ScreenGuard name={`explore-${explore.kind}`} onLeave={closeExplore}>
+            <ExploreHost explore={explore} stars={stars} onClose={closeExplore} onStar={addStar} onSay={say} />
+          </ScreenGuard>
         </Suspense>
       )}
 
@@ -454,6 +459,7 @@ export default function App() {
       )}
 
       {started && door === 'space' && (pickerOpen || homeMode !== 'free') && (
+        <ScreenGuard name={`solar-${homeMode}`} onLeave={exitMode}>
         <Suspense fallback={null}>
           <HomeGames
             picker={pickerOpen}
@@ -468,6 +474,7 @@ export default function App() {
             onTimeScale={setTimeScale}
           />
         </Suspense>
+        </ScreenGuard>
       )}
 
       {started && door === 'space' && !explore && !bedtime && homeMode === 'free' && (

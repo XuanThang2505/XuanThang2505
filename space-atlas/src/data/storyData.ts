@@ -7,6 +7,7 @@
  * unlocks the whole Space Station.
  */
 import { type PlanetId } from './planetsData'
+import { KEYS, readObject, writeJSON } from '../utils/storage'
 
 export type StoryPlanet = Exclude<PlanetId, 'sun'>
 export const STORY_PLANETS: StoryPlanet[] = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
@@ -67,7 +68,6 @@ export function isGeminids(d = new Date()) {
 }
 
 // ---------------------------------------------------------------- progress (saved on the device)
-const KEY = 'space-atlas-story'
 export interface StoryProgress {
   /** number of planets finished, 0..8 */
   done: number
@@ -75,18 +75,10 @@ export interface StoryProgress {
   finished: boolean
 }
 export function loadStory(): StoryProgress {
-  try {
-    return { done: 0, seenHello: false, finished: false, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
-  } catch {
-    return { done: 0, seenHello: false, finished: false }
-  }
+  return readObject<StoryProgress>(KEYS.story, { done: 0, seenHello: false, finished: false })
 }
 export function saveStory(p: StoryProgress) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(p))
-  } catch {
-    /* private mode */
-  }
+  writeJSON(KEYS.story, p)
 }
 
 // ---------------------------------------------------------------- Splash the dolphin + Rocket lab
@@ -146,18 +138,9 @@ export interface RocketDesign {
   fins: number
   pilot: PilotId
 }
-const ROCKET_KEY = 'space-atlas-rocket'
 export function loadRocket(): RocketDesign {
-  try {
-    return { color: 0, fins: 0, pilot: 'robot', ...JSON.parse(localStorage.getItem(ROCKET_KEY) ?? '{}') }
-  } catch {
-    return { color: 0, fins: 0, pilot: 'robot' }
-  }
+  return readObject<RocketDesign>(KEYS.rocket, { color: 0, fins: 0, pilot: 'robot' })
 }
 export function saveRocket(r: RocketDesign) {
-  try {
-    localStorage.setItem(ROCKET_KEY, JSON.stringify(r))
-  } catch {
-    /* private mode */
-  }
+  writeJSON(KEYS.rocket, r)
 }

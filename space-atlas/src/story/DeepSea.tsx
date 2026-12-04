@@ -10,14 +10,11 @@ import { playBubble, playPop, playSparkle } from '../utils/soundEffects'
 import { speak, stopSpeaking } from '../utils/speech'
 import { useLayout } from '../utils/useLayout'
 import { Crystal } from './Cosmo'
+import { KEYS, readJSON, writeJSON } from '../utils/storage'
 
-const KEY = 'space-atlas-seadex'
 function loadFound(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]'))
-  } catch {
-    return new Set()
-  }
+  const v = readJSON<unknown>(KEYS.seaDex, [])
+  return new Set(Array.isArray(v) ? (v as string[]) : [])
 }
 
 function Submarine({ size, light }: { size: number; light: number }) {
@@ -113,11 +110,7 @@ export function DeepSea({ stars, onBack, onStar, onSay }: { stars: number; onBac
     if (!found.has(cr.id)) {
       const next = new Set(found).add(cr.id)
       setFound(next)
-      try {
-        localStorage.setItem(KEY, JSON.stringify([...next]))
-      } catch {
-        /* private mode */
-      }
+      writeJSON(KEYS.seaDex, [...next])
       onStar()
     }
   }

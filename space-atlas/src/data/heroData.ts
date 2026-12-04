@@ -2,6 +2,7 @@
  * Captain Star & the Space Guardians – an original space superhero (brave, kind, carries a
  * glowing star-shaped shield). Heroes here only protect and help: no fighting.
  */
+import { KEYS, readObject, writeJSON } from '../utils/storage'
 
 export type L = { en: string; vi: string }
 
@@ -100,25 +101,16 @@ export const KIND = [
 ]
 
 // ---------------------------------------------------------------- progress
-const KEY = 'space-atlas-hero'
 export interface HeroProgress {
   done: MissionId[]
   name: string
   seenIntro: boolean
 }
 export function loadHero(): HeroProgress {
-  try {
-    return { done: [], name: '', seenIntro: false, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
-  } catch {
-    return { done: [], name: '', seenIntro: false }
-  }
+  return readObject<HeroProgress>(KEYS.hero, { done: [], name: '', seenIntro: false })
 }
 export function saveHero(p: HeroProgress) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(p))
-  } catch {
-    /* private mode */
-  }
+  writeJSON(KEYS.hero, p)
 }
 
 /** Every English line of the hero part (for the voice recorder script). */

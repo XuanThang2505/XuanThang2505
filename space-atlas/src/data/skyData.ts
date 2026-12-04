@@ -4,6 +4,7 @@
  * public-domain values of the Yale Bright Star Catalogue, rounded.
  */
 import { useSyncExternalStore } from 'react'
+import { KEYS, readObject, writeJSON } from '../utils/storage'
 
 export type L = { en: string; vi: string }
 
@@ -360,25 +361,14 @@ export function skyTexts(): { en: string[]; vi: string[] } {
 }
 
 // ---------------------------------------------------------------- saved progress
-const KEY = 'space-atlas-sky'
-let done: string[] = (() => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) || '{}').done ?? []
-  } catch {
-    return []
-  }
-})()
+let done: string[] = readObject<{ done: string[] }>(KEYS.sky, { done: [] }).done
 const listeners = new Set<() => void>()
 export const skyStore = {
   get: () => done,
   add(id: string) {
     if (done.includes(id)) return
     done = [...done, id]
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ done }))
-    } catch {
-      /* private mode */
-    }
+    writeJSON(KEYS.sky, { done })
     listeners.forEach((l) => l())
   },
   use(): string[] {
