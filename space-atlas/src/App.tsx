@@ -28,6 +28,7 @@ import { useLayout } from './utils/useLayout'
 import type { Explore, ExploreKind } from './worlds/ExploreHost'
 import { BEDTIME, OVERVIEW_LINES, type PlanetWorldId, type WorldId } from './data/worldsData'
 import { myPlanet } from './worlds/stores'
+import { JOURNEY_LINES, journey, markVisit, markWord, onPlanetDone } from './data/journey'
 const ExploreHost = lazy(() => import('./worlds/ExploreHost'))
 const HomeGames = lazy(() => import('./home/HomeGames'))
 import { FULL_SCREEN_MODES, type HomeMode } from './home/modes'
@@ -77,6 +78,17 @@ export default function App() {
   const [stars, setStars] = useState(loadStars)
   const addStar = useCallback(() => setStars((n) => n + 1), [])
   useEffect(() => saveStars(stars), [stars])
+  // a planet's three passport steps are all done: celebrate (wherever the last step happened)
+  useEffect(
+    () =>
+      onPlanetDone((done) => {
+        playSparkle()
+        setStars((n) => n + 1)
+        const line = done === 8 ? JOURNEY_LINES.allDone : JOURNEY_LINES.planetDone
+        setTimeout(() => speakBilingual(line.en, line.vi, settingsRef.current.vietnameseVoice), 1200)
+      }),
+    [],
+  )
   const [bounce, setBounce] = useState(0)
   const [settings, setSettings] = useState<Settings>(loadSettings)
   const [viVoice, setViVoice] = useState(false)
@@ -164,8 +176,20 @@ export default function App() {
       setFlying(false)
       playArrive()
       setBounce((b) => b + 1)
+      markVisit(id)
       const p = lessonFor(id)
       setTimeout(() => say(p.englishName + '!', p.vietnameseName), 150)
+      // the very first time: Cosmo shows where to tap (Earth glows in the scene and in the dock)
+      if (id === 'system' && journey.get().visited.length === 0) {
+        setTimeout(() => {
+          if (journey.get().visited.length) return
+          say(JOURNEY_LINES.firstTap.en, JOURNEY_LINES.firstTap.vi)
+          document.documentElement.classList.add('first-tap-hint')
+        }, 2600)
+        setTimeout(() => document.documentElement.classList.remove('first-tap-hint'), 20_000)
+      } else if (id !== 'system') {
+        document.documentElement.classList.remove('first-tap-hint')
+      }
     },
     [say],
   )
@@ -228,6 +252,7 @@ export default function App() {
       playSparkle()
       setEffect({ name: w.effect, key: Date.now() })
       setActiveWord(w.word)
+      markWord(planetId, w.word)
       if (w.effect === 'countPlanets') {
         // "Mercury, Venus, Earth…" in step with the planets lighting up
         void speakSequence(
@@ -240,7 +265,7 @@ export default function App() {
       if (wordTimer.current) window.clearTimeout(wordTimer.current)
       wordTimer.current = window.setTimeout(() => setActiveWord(null), effectDuration(w.effect) * 1000)
     },
-    [flying, say],
+    [flying, say, planetId],
   )
 
   const handleToggleCompare = useCallback(() => {

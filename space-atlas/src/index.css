@@ -316,3 +316,14 @@ button {
 .app-sleeping *, .app-sleeping *::before, .app-sleeping *::after {
   animation-play-state: paused !important;
 }
+
+/* First visit to the Solar System: Earth glows to show where to tap (class set by App). */
+@keyframes first-tap-hint {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9); transform: scale(1); }
+  50% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); transform: scale(1.12); }
+}
+.first-tap-hint [data-testid='dock-earth'],
+.first-tap-hint [data-label='earth'] {
+  animation: first-tap-hint 1.2s ease-in-out infinite;
+  border-radius: 9999px;
+}
