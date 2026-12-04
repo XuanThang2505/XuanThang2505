@@ -246,7 +246,17 @@ Thỉnh thoảng một ngôi sao băng cũng bay ngang bầu trời 3D.
 
 ## Giọng Việt của nhà mình
 
-Cài đặt phụ huynh › **🎙 Giọng Việt của nhà mình**: bố mẹ thu âm từng câu tiếng Việt (khoảng 170 câu, thu dần cũng được). Bản thu lưu trong IndexedDB trên máy; câu nào chưa thu sẽ dùng giọng hệ thống.
+Cài đặt phụ huynh › **🎙 Giọng Việt của nhà mình**: bố mẹ thu âm từng câu tiếng Việt (khoảng 420 câu, thu dần cũng được). Bản thu lưu trong IndexedDB trên máy.
+
+Thứ tự giọng Việt: bản thu của gia đình trên máy → clip đi kèm ứng dụng trong `public/audio/vi/` → giọng của iPad.
+
+**Đưa một giọng Việt thật vào ứng dụng (cho mọi bé):**
+1. Kịch bản thu: `npx tsx scripts/vi_lines.ts > vi-lines.csv` (số thứ tự, tên tệp, câu; câu quan trọng trước).
+2. Thu âm, một trong hai cách:
+   - Trên iPad: 🎙 thu từng câu, rồi bấm **📤 Lưu tất cả bản thu thành một tệp** → `space-atlas-giong-viet.json` (lưu vào Tệp, gửi qua máy tính).
+   - Người lồng tiếng: mỗi câu một tệp đặt tên theo cột `ten_tep` (`.wav`, `.m4a` hoặc `.mp3`) trong một thư mục.
+3. `python scripts/import_vi.py space-atlas-giong-viet.json` (hoặc `python scripts/import_vi.py thu-muc/`): cắt khoảng lặng, cân âm lượng như clip tiếng Anh, ghi `public/audio/vi/*.mp3` và `manifest.json`. Cần ffmpeg.
+4. Chỉ dùng giọng mình có quyền phát hành: giọng của chính mình, hoặc người lồng tiếng có thoả thuận bằng văn bản.
 
 ## Trò chơi (nút PLAY 🎮)
 

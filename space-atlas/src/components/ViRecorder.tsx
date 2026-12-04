@@ -3,7 +3,7 @@
  * Clean tones, a voice the child loves, works offline. Stored on this device only.
  */
 import { useEffect, useRef, useState } from 'react'
-import { allViLines, deleteVi, getVi, listVi, saveVi, viKey } from '../utils/viRecordings'
+import { allViLines, deleteVi, exportViFile, getVi, listVi, saveVi, viKey } from '../utils/viRecordings'
 import { forgetFamilyClip, playBlob } from '../utils/speech'
 import { ensureAudio } from '../utils/soundEffects'
 
@@ -72,6 +72,23 @@ export function ViRecorder({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
+      {done.size > 0 && (
+        <button
+          data-testid="vi-export"
+          onClick={async () => {
+            const url = URL.createObjectURL(await exportViFile())
+            const a = document.createElement('a')
+            a.href = url
+            a.download = 'space-atlas-giong-viet.json'
+            a.click()
+            setTimeout(() => URL.revokeObjectURL(url), 10_000)
+          }}
+          className="mx-3 mb-2 rounded-xl bg-sky-600 px-3 py-2 text-left text-sm font-bold"
+          style={{ minHeight: 44 }}
+        >
+          📤 Lưu tất cả bản thu thành một tệp (để đưa giọng này vào ứng dụng cho mọi bé)
+        </button>
+      )}
       {err && <div className="mx-3 rounded-xl bg-rose-600/80 p-2 text-sm font-bold">{err}</div>}
       <div className="flex-1 space-y-2 overflow-y-auto p-3">
         {lines.map((t) => {
