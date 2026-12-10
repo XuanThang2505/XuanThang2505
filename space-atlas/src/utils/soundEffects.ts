@@ -65,6 +65,11 @@ export function getOutputVolume() {
  */
 let clockSeen = -1
 let frozenChecks = 0
+/** The clock has moved at least once: only an engine that worked and then froze is a ghost
+ *  (a device with no sound output at all never starts its clock, and must not be rebuilt). */
+let everTicked = false
+/** A ghost is first nudged (suspend + resume inside the tap); only if that fails is it rebuilt. */
+let nudged = false
 let stale = false
 /** At most one rebuild every 20 s: a device with no working speaker would otherwise rebuild on every tap. */
 let lastRebuild = -Infinity
@@ -80,8 +85,12 @@ if (typeof window !== 'undefined') {
     }
     const t = ctx.currentTime
     // frozen across two checks in a row (4 s): one late tick of the clock is not a ghost
+    if (clockSeen >= 0 && t !== clockSeen) {
+      everTicked = true
+      nudged = false
+    }
     frozenChecks = clockSeen >= 0 && t === clockSeen ? frozenChecks + 1 : 0
-    stale = frozenChecks >= 2
+    stale = everTicked && frozenChecks >= 2
     clockSeen = t
   }, 2000)
 }
@@ -191,7 +200,16 @@ function wakeOnEveryTap() {
   const wake = () => {
     if (audioSleeping || !ctx) return
     if (stale) {
-      // a ghost engine: replace it right here, inside the tap (not again within 20 s)
+      if (!nudged) {
+        // first try: wake the same engine (cheap, keeps the music)
+        nudged = true
+        frozenChecks = 0
+        stale = false
+        const c = ctx
+        void c.suspend().then(() => c.resume()).catch(() => {})
+        return
+      }
+      // still frozen after the nudge: replace it right here, inside the tap (not again within 20 s)
       if (performance.now() - lastRebuild > REBUILD_GAP_MS) rebuildNow()
       return
     }
@@ -222,6 +240,8 @@ function resetContext() {
   stale = false
   clockSeen = -1
   frozenChecks = 0
+  everTicked = false
+  nudged = false
   musicGain = null
   musicNodes = []
   if (musicTimer) window.clearInterval(musicTimer)

@@ -46,6 +46,7 @@ test('a frozen ("ghost") sound engine is replaced at the next tap, so the clip i
   await trackEngines(page)
   await openHome(page)
   await openSpace(page)
+  await page.waitForTimeout(5000) // the engine has been playing for a while (its clock moved)
   const before = await page.evaluate(() => (window as unknown as { __ctxs: AudioContext[] }).__ctxs.length)
   // iOS after a call / Siri: the engine says "running" but its clock has stopped
   await page.evaluate(() => {
@@ -55,10 +56,30 @@ test('a frozen ("ghost") sound engine is replaced at the next tap, so the clip i
     }
   })
   await page.waitForTimeout(7000) // the 2-second check must see the frozen clock twice in a row
+  // first tap: a gentle nudge (suspend + resume) – here it cannot help, the clock stays frozen
+  await page.getByTestId('dock-venus').click()
+  await page.waitForTimeout(9000) // three more checks: one to see the clock again, two to see it frozen
+  // next tap: the engine is replaced, and the word is heard from the new one
   await page.getByTestId('dock-mars').click()
   await expect.poll(() => last(page, 'MARS!'), { timeout: 30_000 }).toBe('clip')
   const after = await page.evaluate(() => (window as unknown as { __ctxs: AudioContext[] }).__ctxs.length)
   expect(after).toBeGreaterThan(before)
+})
+
+test('a device whose sound clock never starts (no speaker) is never rebuilt', async ({ page }) => {
+  await trackEngines(page)
+  await page.addInitScript(() => {
+    Object.defineProperty(AudioContext.prototype, 'currentTime', { get: () => 0 })
+  })
+  await openHome(page)
+  await page.getByTestId('door-play').click()
+  await page.waitForTimeout(7000)
+  for (let i = 0; i < 3; i++) {
+    await page.getByTestId('back').click()
+    await page.getByTestId('door-play').click()
+  }
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => (window as unknown as { __ctxs: AudioContext[] }).__ctxs.length)).toBe(1)
 })
 
 test('sound is on by default; parents can switch it off or set the volume', async ({ page }) => {
