@@ -30,6 +30,7 @@ function ac(): AudioContext | null {
     master.gain.value = 0.55
     master.connect(out)
     clockSeen = -1
+    frozenChecks = 0
     stale = false
   }
   return ctx
@@ -63,7 +64,11 @@ export function getOutputVolume() {
  * words are spoken with the iPad's own voice instead of silence.
  */
 let clockSeen = -1
+let frozenChecks = 0
 let stale = false
+/** At most one rebuild every 20 s: a device with no working speaker would otherwise rebuild on every tap. */
+let lastRebuild = -Infinity
+const REBUILD_GAP_MS = 20_000
 export function audioIsHealthy() {
   return !!ctx && ctx.state === 'running' && !stale
 }
@@ -74,7 +79,9 @@ if (typeof window !== 'undefined') {
       return
     }
     const t = ctx.currentTime
-    stale = clockSeen >= 0 && t === clockSeen
+    // frozen across two checks in a row (4 s): one late tick of the clock is not a ghost
+    frozenChecks = clockSeen >= 0 && t === clockSeen ? frozenChecks + 1 : 0
+    stale = frozenChecks >= 2
     clockSeen = t
   }, 2000)
 }
@@ -184,8 +191,8 @@ function wakeOnEveryTap() {
   const wake = () => {
     if (audioSleeping || !ctx) return
     if (stale) {
-      // a ghost engine: replace it right here, inside the tap
-      rebuildNow()
+      // a ghost engine: replace it right here, inside the tap (not again within 20 s)
+      if (performance.now() - lastRebuild > REBUILD_GAP_MS) rebuildNow()
       return
     }
     if ((ctx.state as string) === 'running') return
@@ -199,6 +206,7 @@ function wakeOnEveryTap() {
 
 /** Close a broken engine and start a fresh one (must run inside a tap on iOS). */
 function rebuildNow() {
+  lastRebuild = performance.now()
   const old = ctx
   resetContext()
   void old?.close().catch(() => {})
@@ -213,6 +221,7 @@ function resetContext() {
   out = null
   stale = false
   clockSeen = -1
+  frozenChecks = 0
   musicGain = null
   musicNodes = []
   if (musicTimer) window.clearInterval(musicTimer)

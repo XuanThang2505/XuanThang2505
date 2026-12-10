@@ -54,7 +54,7 @@ test('a frozen ("ghost") sound engine is replaced at the next tap, so the clip i
       Object.defineProperty(c, 'currentTime', { get: () => t })
     }
   })
-  await page.waitForTimeout(4500) // the 2-second check sees the frozen clock twice
+  await page.waitForTimeout(7000) // the 2-second check must see the frozen clock twice in a row
   await page.getByTestId('dock-mars').click()
   await expect.poll(() => last(page, 'MARS!'), { timeout: 30_000 }).toBe('clip')
   const after = await page.evaluate(() => (window as unknown as { __ctxs: AudioContext[] }).__ctxs.length)
