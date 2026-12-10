@@ -93,6 +93,17 @@ App tự co giãn theo mọi màn hình, nằm ngang hay dọc, không cần cà
 
 Mã nguồn: `src/utils/useLayout.ts` (nhận diện kiểu màn hình), `src/index.css` (cỡ gốc), `IPadHUD.tsx`, `src/games/*`.
 
+## 🔊 Âm thanh không còn tự mất + bảng "Bé dùng gì" (bản 9)
+
+**Âm thanh:**
+- Âm thanh **bật sẵn**. Trong Góc phụ huynh (giữ 🔒 2 giây) có mục **🔊 Âm thanh**: công tắc bật/tắt và thanh **âm lượng** 10–100%. Thanh này chỉnh chung cho hiệu ứng, nhạc nền và giọng đọc, kể cả giọng của iPad, và được nhớ sau khi tắt app. Khi tắt tiếng, trang nhà hiện chữ "🔇 Tắt tiếng" để bố mẹ biết vì sao app im lặng.
+- **Sửa lỗi "lâu lâu mất tiếng"**: sau một cuộc gọi, Siri, báo thức hoặc khi app khác chiếm loa, iOS đôi khi để bộ phát âm thanh ở trạng thái "đang chạy" nhưng đồng hồ của nó đứng yên, nên không phát ra tiếng nào. App kiểm tra mỗi 2 giây; nếu thấy đồng hồ đứng, lần chạm kế tiếp sẽ dựng lại bộ phát (iOS chỉ cho làm việc này trong một lần chạm). Trong lúc chờ, câu nói được đọc bằng giọng của iPad thay vì im lặng.
+- Giọng của iPad bị iOS "tạm dừng" sau khi app chạy nền nay được mở lại. Một câu bị ngắt giữa chừng không còn làm các câu sau đứng chờ mãi. App cũng kiểm tra lại âm thanh khi quay về từ trình duyệt.
+
+**📊 Bé dùng gì nhiều?** (trong Góc phụ huynh):
+- App đếm, **ngay trên iPad**, mỗi phần bé mở bao nhiêu lần và chơi bao lâu, đếm 15 giây một lần trong lúc app mở và đang thức. Không gửi đi đâu.
+- Bảng xếp từ nhiều đến ít, kèm danh sách **"Chưa mở lần nào"**. Nên xem sau ít nhất 7 ngày rồi quyết định bỏ hay giữ phần nào. Nút "Đếm lại từ đầu" để bắt đầu một đợt đo mới.
+
 ## 🏠 Trang nhà 4 cửa, gọn và nhẹ (bản 8)
 
 Bé mở app sẽ vào **trang nhà** với 4 cửa lớn, không còn rơi thẳng vào cảnh 3D:

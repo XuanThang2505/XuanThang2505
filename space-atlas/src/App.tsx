@@ -10,6 +10,7 @@ import { ParentAccess } from './parents/ParentCorner'
 import { ParentIntro } from './parents/ParentIntro'
 import { TimeUp } from './parents/TimeUp'
 import { addPlaySeconds, timeIsUp } from './parents/playtime'
+import { addUsageSeconds, setBasePlace } from './parents/usage'
 const SkyHub = lazy(() => import('./sky/SkyHub'))
 import { loadStars, saveStars } from './games/stars'
 const GamesHub = lazy(() => import('./games/GamesHub').then((m) => ({ default: m.GamesHub })))
@@ -36,13 +37,16 @@ const ExploreHost = lazy(() => import('./worlds/ExploreHost'))
 const HomeGames = lazy(() => import('./home/HomeGames'))
 import { FULL_SCREEN_MODES, type HomeMode } from './home/modes'
 import type { FindTap } from './home/FindIt'
-import { setAudioSleeping, ensureAudio, playArrive, playBoing, playPop, playSparkle, playWhoosh, setAudioRebuiltHandler, startMusic, stopMusic, unlockAudio } from './utils/soundEffects'
+import { setOutputVolume, setAudioSleeping, ensureAudio, playArrive, playBoing, playPop, playSparkle, playWhoosh, setAudioRebuiltHandler, startMusic, stopMusic, unlockAudio } from './utils/soundEffects'
 import { KEYS, readObject, writeJSON } from './utils/storage'
 
 export interface Settings {
   rate: SpeechRate
   autoRotate: boolean
   music: boolean
+  /** All sound on/off (on by default) and its volume 0–100, set in the parents' corner */
+  sound: boolean
+  volume: number
   vietnameseVoice: boolean
   /** Battery saver: lower resolution, no glow effect, 24 fps, no background sparkles */
   saver: boolean
@@ -54,7 +58,7 @@ export interface Settings {
   onboarded: boolean
 }
 
-const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, vietnameseVoice: false, saver: false, extras: false, dailyMinutes: 0, onboarded: false }
+const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, sound: true, volume: 100, vietnameseVoice: false, saver: false, extras: false, dailyMinutes: 0, onboarded: false }
 /** Nobody touched the screen for this long → the app goes to sleep (nothing is drawn or played). */
 const SLEEP_AFTER_MS = 2 * 60_000
 
@@ -107,6 +111,7 @@ export default function App() {
   useEffect(() => {
     writeJSON(KEYS.settings, settings)
     setSpeechRate(settings.rate)
+    setOutputVolume(settings.sound ? settings.volume / 100 : 0)
   }, [settings])
 
   // ---- sleep: after 2 minutes without a touch the 3D scene, music and animations all stop
@@ -130,6 +135,12 @@ export default function App() {
     setAudioSleeping(sleeping)
   }, [sleeping])
 
+  // ---- what the child uses (counted on this iPad only, shown to parents)
+  useEffect(() => {
+    if (!started) return
+    setBasePlace(door !== 'space' ? door : explore ? `explore:${explore.kind}` : bedtime ? 'space:bedtime' : homeMode !== 'free' ? `space:${homeMode}` : 'space')
+  }, [started, door, explore, bedtime, homeMode])
+
   // ---- daily play time (a parent setting): counted while awake and on screen
   const [timeUp, setTimeUp] = useState(false)
   useEffect(() => {
@@ -142,12 +153,13 @@ export default function App() {
     const iv = window.setInterval(() => {
       if (document.hidden) return
       addPlaySeconds(STEP)
+      addUsageSeconds(STEP)
       if (timeIsUp(settingsRef.current.dailyMinutes)) setTimeUp(true)
     }, STEP * 1000)
     return () => window.clearInterval(iv)
   }, [started, sleeping, timeUp, settings.dailyMinutes])
 
-  const wantMusic = started && settings.music && !sleeping && !timeUp
+  const wantMusic = started && settings.music && settings.sound && !sleeping && !timeUp
   const wantMusicRef = useRef(wantMusic)
   wantMusicRef.current = wantMusic
   useEffect(() => {
@@ -467,6 +479,7 @@ export default function App() {
           stars={stars}
           onOpen={openDoor}
           onSay={say}
+          muted={!settings.sound || settings.volume === 0}
           corner={<ParentAccess settings={settings} hasViVoice={viVoice} stars={stars} onSettingsChange={setSettings} />}
         />
       )}

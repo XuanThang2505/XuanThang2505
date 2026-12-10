@@ -10,7 +10,7 @@
  * Vietnamese: a line the family recorded on this iPad first, then a clip shipped with the app in
  * /audio/vi (recorded by a person, see README "Giọng tiếng Việt"), then the iPad's own voice.
  */
-import { ensureAudio, getAudioContext } from './soundEffects'
+import { audioIsHealthy, ensureAudio, getAudioContext, getOutput, getOutputVolume } from './soundEffects'
 import { slugify } from './slug'
 import { getVi } from './viRecordings'
 
@@ -117,19 +117,26 @@ async function playBuffer(buf: AudioBuffer, rate?: number, onStart?: () => void)
     await ensureAudio()
     ctx = getAudioContext() // may be a new engine if iOS had killed the old one
   }
-  if (!ctx || ctx.state !== 'running') return false
+  // a "ghost" engine (running but its clock stopped) would play nothing: use the iPad's voice
+  if (!ctx || ctx.state !== 'running' || !audioIsHealthy()) return false
   const c = ctx
+  const dest = getOutput() ?? c.destination
   return new Promise((resolve) => {
     const src = c.createBufferSource()
     src.buffer = buf
-    src.playbackRate.value = rate ?? CLIP_RATE[currentRate]
-    const g = c.createGain()
-    g.gain.value = 1
-    src.connect(g).connect(c.destination)
-    src.onended = () => {
+    const r = rate ?? CLIP_RATE[currentRate]
+    src.playbackRate.value = r
+    src.connect(dest)
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
       if (currentSource === src) currentSource = null
       resolve(true)
     }
+    src.onended = finish
+    // if iOS pauses the engine mid-word, "ended" never comes: never leave the next line waiting
+    window.setTimeout(finish, (buf.duration / r) * 1000 + 1500)
     currentSource = src
     onStart?.()
     src.start()
@@ -217,7 +224,7 @@ function speakWithSynth(text: string, lang: 'en' | 'vi'): Promise<void> {
     u.lang = voice?.lang ?? (lang === 'en' ? 'en-US' : 'vi-VN')
     u.rate = lang === 'en' ? RATE[currentRate] : 1
     u.pitch = 1
-    u.volume = 1
+    u.volume = getOutputVolume()
     let done = false
     const finish = () => {
       if (!done) {
@@ -228,6 +235,10 @@ function speakWithSynth(text: string, lang: 'en' | 'vi'): Promise<void> {
     u.onend = finish
     u.onerror = finish
     setTimeout(finish, 1500 + text.length * 180)
+    // sound switched off by a parent: say nothing (and do not wake the iPad's voice)
+    if (getOutputVolume() === 0) return finish()
+    // iOS leaves the voice "paused" after the app was in the background: it would stay silent
+    if (synth.paused) synth.resume()
     synth.speak(u)
   })
 }
