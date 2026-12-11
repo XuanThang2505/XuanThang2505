@@ -62,7 +62,7 @@ function MiniSystem({ size }: { size: number }) {
   )
 }
 
-export function HomeScreen({ stars, onOpen, onSay, corner }: { stars: number; onOpen: (d: Door) => void; onSay: Say; corner: React.ReactNode }) {
+export function HomeScreen({ stars, onOpen, onSay, corner, muted = false }: { stars: number; onOpen: (d: Door) => void; onSay: Say; corner: React.ReactNode; muted?: boolean }) {
   const L = useLayout()
   const c = L.compact
   const me = meStore.use()
@@ -116,6 +116,12 @@ export function HomeScreen({ stars, onOpen, onSay, corner }: { stars: number; on
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {/* so a parent sees at once why the app is quiet */}
+          {muted && (
+            <span data-testid="muted-chip" className={`rounded-full bg-slate-800/90 font-black text-white shadow-lg ${c ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-base'}`}>
+              🔇 Tắt tiếng
+            </span>
+          )}
           <span className={`rounded-full bg-amber-400 font-black text-slate-900 shadow-lg ${c ? 'px-3 py-1 text-sm' : 'px-4 py-1.5 text-xl'}`}>⭐ {stars}</span>
           {corner}
         </div>

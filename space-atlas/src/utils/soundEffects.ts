@@ -5,6 +5,9 @@
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
+/** Everything the app plays (effects, music, voice clips) goes through this one node: the volume a parent chose. */
+let out: GainNode | null = null
+let userVolume = 1
 let musicGain: GainNode | null = null
 let musicTimer: number | null = null
 let musicNodes: AudioNode[] = []
@@ -20,9 +23,15 @@ function ac(): AudioContext | null {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctor) return null
     ctx = new Ctor()
+    out = ctx.createGain()
+    out.gain.value = userVolume
+    out.connect(ctx.destination)
     master = ctx.createGain()
     master.gain.value = 0.55
-    master.connect(ctx.destination)
+    master.connect(out)
+    clockSeen = -1
+    frozenChecks = 0
+    stale = false
   }
   return ctx
 }
@@ -30,6 +39,60 @@ function ac(): AudioContext | null {
 /** Shared AudioContext (created on first use). Voice clips play through it too. */
 export function getAudioContext() {
   return ac()
+}
+
+/** Where voice clips connect: through the parent's volume, like every other sound. */
+export function getOutput(): AudioNode | null {
+  const c = ac()
+  return c ? out : null
+}
+
+/** 0 = silent, 1 = full. Set from the parents' corner (Âm thanh / Âm lượng). */
+export function setOutputVolume(v: number) {
+  userVolume = Math.max(0, Math.min(1, v))
+  if (ctx && out) out.gain.setTargetAtTime(userVolume, ctx.currentTime, 0.05)
+}
+export function getOutputVolume() {
+  return userVolume
+}
+
+/**
+ * iOS sometimes leaves the engine in a "ghost" state after a call, Siri, a timer alarm or another
+ * app taking the sound: it says "running" but its clock has stopped and nothing comes out. That
+ * was the "sometimes there is no sound at all" bug. A cheap check every 2 s notices the frozen
+ * clock; the next tap rebuilds the engine (iOS only allows that inside a tap) and, until then,
+ * words are spoken with the iPad's own voice instead of silence.
+ */
+let clockSeen = -1
+let frozenChecks = 0
+/** The clock has moved at least once: only an engine that worked and then froze is a ghost
+ *  (a device with no sound output at all never starts its clock, and must not be rebuilt). */
+let everTicked = false
+/** A ghost is first nudged (suspend + resume inside the tap); only if that fails is it rebuilt. */
+let nudged = false
+let stale = false
+/** At most one rebuild every 20 s: a device with no working speaker would otherwise rebuild on every tap. */
+let lastRebuild = -Infinity
+const REBUILD_GAP_MS = 20_000
+export function audioIsHealthy() {
+  return !!ctx && ctx.state === 'running' && !stale
+}
+if (typeof window !== 'undefined') {
+  window.setInterval(() => {
+    if (!ctx || audioSleeping || document.hidden || (ctx.state as string) !== 'running') {
+      clockSeen = -1
+      return
+    }
+    const t = ctx.currentTime
+    // frozen across two checks in a row (4 s): one late tick of the clock is not a ghost
+    if (clockSeen >= 0 && t !== clockSeen) {
+      everTicked = true
+      nudged = false
+    }
+    frozenChecks = clockSeen >= 0 && t === clockSeen ? frozenChecks + 1 : 0
+    stale = everTicked && frozenChecks >= 2
+    clockSeen = t
+  }, 2000)
 }
 
 // A looping silent <audio> tag moves iOS Safari into the "playback" audio session, so Web Audio
@@ -135,7 +198,22 @@ function wakeOnEveryTap() {
   if (wakeInstalled || typeof window === 'undefined') return
   wakeInstalled = true
   const wake = () => {
-    if (audioSleeping || !ctx || (ctx.state as string) === 'running') return
+    if (audioSleeping || !ctx) return
+    if (stale) {
+      if (!nudged) {
+        // first try: wake the same engine (cheap, keeps the music)
+        nudged = true
+        frozenChecks = 0
+        stale = false
+        const c = ctx
+        void c.suspend().then(() => c.resume()).catch(() => {})
+        return
+      }
+      // still frozen after the nudge: replace it right here, inside the tap (not again within 20 s)
+      if (performance.now() - lastRebuild > REBUILD_GAP_MS) rebuildNow()
+      return
+    }
+    if ((ctx.state as string) === 'running') return
     // called right here, inside the tap: resume() + one silent sample, then the rebuild check
     void unlockAudio()
     void ensureAudio()
@@ -144,10 +222,26 @@ function wakeOnEveryTap() {
   for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(ev, wake, { capture: true, passive: true })
 }
 
+/** Close a broken engine and start a fresh one (must run inside a tap on iOS). */
+function rebuildNow() {
+  lastRebuild = performance.now()
+  const old = ctx
+  resetContext()
+  void old?.close().catch(() => {})
+  void unlockAudio()
+  onRebuilt?.()
+}
+
 /** Forget a dead engine; the next ac() builds a new one. */
 function resetContext() {
   ctx = null
   master = null
+  out = null
+  stale = false
+  clockSeen = -1
+  frozenChecks = 0
+  everTicked = false
+  nudged = false
   musicGain = null
   musicNodes = []
   if (musicTimer) window.clearInterval(musicTimer)
@@ -393,6 +487,8 @@ if (typeof document !== 'undefined') {
       void ensureAudio()
     }
   })
+  // coming back from the back-forward cache (Safari): check the engine again
+  window.addEventListener('pageshow', () => void ensureAudio())
   // any touch re-checks the engine (cheap when it is already running)
   window.addEventListener(
     'pointerdown',

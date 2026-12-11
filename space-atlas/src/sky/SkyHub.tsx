@@ -3,6 +3,7 @@
  * Sun family (who goes around whom), shooting stars and star stories (bedtime).
  * Loaded on demand as its own small chunk.
  */
+import { setSubPlace } from '../parents/usage'
 import { useEffect, useState } from 'react'
 import { CONSTELLATIONS, SKY_LINES, skyStore } from '../data/skyData'
 import { Screen, TopBar, type Say } from '../games/ui'
@@ -21,6 +22,8 @@ export type SkyScreen = 'hub' | 'pictures' | 'view' | 'family' | 'story' | 'wish
 
 export default function SkyHub({ stars, onBack, onStar, onSay, start = 'hub' }: { stars: number; onBack: () => void; onStar: () => void; onSay: Say; start?: SkyScreen }) {
   const [screen, setScreen] = useState<SkyScreen>(start)
+  useEffect(() => setSubPlace(screen), [screen])
+  useEffect(() => () => setSubPlace(''), [])
   const back = () => (start === 'hub' ? setScreen('hub') : onBack())
   if (screen === 'pictures') return <StarPictures stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   if (screen === 'view') return <SkyView stars={stars} onBack={back} onSay={onSay} />

@@ -6,7 +6,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { skyStore } from '../data/skyData'
 import { clearErrors, readErrors } from '../utils/errorLog'
 import { speak } from '../utils/speech'
-import { ensureAudio, playSparkle } from '../utils/soundEffects'
+import { ensureAudio, playPop, playSparkle, setOutputVolume } from '../utils/soundEffects'
+import { isMenu, PLACE_NAMES, resetUsage, usage } from './usage'
+import { today } from './playtime'
 import { loadStory } from '../data/storyData'
 import { PLANET_MAP } from '../data/planetsData'
 import { journey, journeySummary } from '../data/journey'
@@ -156,6 +158,7 @@ function ParentPanel({
         <h2 className="text-2xl font-extrabold text-white">👨‍👩‍👧 Cài đặt phụ huynh</h2>
         <div className="mt-4 space-y-3">
           <Learned stars={stars} />
+          <UsageReport extras={settings.extras} />
           <div className="rounded-2xl bg-white/5 px-4 py-3">
             <div className="text-lg font-bold text-white">⏱ Thời gian chơi mỗi ngày</div>
             <div className="text-sm text-slate-300">Hôm nay bé đã chơi {Math.round(secondsToday() / 60)} phút.</div>
@@ -171,6 +174,33 @@ function ParentPanel({
                 </button>
               ))}
             </div>
+          </div>
+          <div data-testid="sound-box" className="rounded-2xl bg-white/5 px-4 py-3">
+            <Toggle label="🔊 Âm thanh" sub={settings.sound ? 'Đang bật (mặc định). Tắt để app im lặng hoàn toàn.' : 'Đang tắt: app im lặng, kể cả giọng đọc.'} value={settings.sound} onChange={(v) => onChange({ ...settings, sound: v })} />
+            <div className={`mt-2 flex items-center gap-3 ${settings.sound ? '' : 'opacity-40'}`}>
+              <span className="text-2xl">🔈</span>
+              <input
+                data-testid="volume"
+                type="range"
+                min={10}
+                max={100}
+                step={10}
+                value={settings.volume}
+                disabled={!settings.sound}
+                onChange={(e) => {
+                  const v = Number(e.target.value)
+                  // hear the new level at once
+                  setOutputVolume(v / 100)
+                  playPop()
+                  onChange({ ...settings, volume: v })
+                }}
+                className="h-10 flex-1 accent-amber-400"
+                aria-label="Âm lượng"
+              />
+              <span className="text-2xl">🔊</span>
+              <span className="w-12 text-right text-lg font-black text-white">{settings.volume}%</span>
+            </div>
+            <div className="mt-1 text-xs text-slate-400">Âm lượng của app, cộng thêm nút âm lượng của iPad.</div>
           </div>
           <div className="rounded-2xl bg-white/5 px-4 py-3">
             <div className="text-lg font-bold text-white">Tốc độ giọng đọc</div>
@@ -352,3 +382,52 @@ export function ParentAccess({ settings, hasViVoice, stars, onSettingsChange }: 
   )
 }
 
+
+/** What the child really uses (counted on this iPad only): helps decide what to keep. */
+function UsageReport({ extras }: { extras: boolean }) {
+  const u = usage.use()
+  const rows = Object.entries(u.items)
+    .filter(([k]) => !isMenu(k))
+    .sort((a, b) => b[1].seconds - a[1].seconds || b[1].opens - a[1].opens)
+  const max = Math.max(60, ...rows.map(([, v]) => v.seconds))
+  const days = u.since ? Math.max(1, Math.round((Date.parse(today()) - Date.parse(u.since)) / 86400000) + 1) : 0
+  const HIDDEN = ['play:dolphin', 'play:sea', 'me:hero']
+  const never = Object.keys(PLACE_NAMES).filter((k) => !isMenu(k) && !u.items[k] && !k.startsWith('space:bedtime'))
+  const mins = (s: number) => (s < 60 ? `${s} giây` : `${Math.round(s / 60)} phút`)
+  return (
+    <details data-testid="usage" className="rounded-2xl bg-white/5 px-4 py-3 text-white" open>
+      <summary className="cursor-pointer text-lg font-bold">📊 Bé dùng gì nhiều?</summary>
+      <div className="mt-1 text-sm text-slate-300">
+        {days ? `Đếm trên iPad này từ ${u.since} (${days} ngày).` : 'Bắt đầu đếm từ hôm nay.'} Không gửi đi đâu. Nên xem sau ít nhất 7 ngày.
+      </div>
+      {rows.length === 0 ? (
+        <div className="mt-2 text-sm text-slate-400">Chưa có dữ liệu: cho bé chơi vài hôm rồi xem lại.</div>
+      ) : (
+        <ul className="mt-2 space-y-1.5">
+          {rows.map(([k, v]) => (
+            <li key={k} data-testid={`usage-${k}`}>
+              <div className="flex justify-between text-sm">
+                <span className="font-bold">{PLACE_NAMES[k] ?? k}</span>
+                <span className="text-slate-300">
+                  {mins(v.seconds)} · {v.opens} lần
+                </span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-300" style={{ width: `${Math.max(3, (v.seconds / max) * 100)}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {never.length > 0 && (
+        <div className="mt-3 text-sm">
+          <div className="font-bold text-amber-200">Chưa mở lần nào ({never.length}):</div>
+          <div className="text-slate-300">{never.map((k) => PLACE_NAMES[k] + (!extras && HIDDEN.includes(k) ? ' (đang ẩn)' : '')).join(' · ')}</div>
+        </div>
+      )}
+      <button onClick={() => resetUsage()} className="mt-3 rounded-xl bg-white/10 px-3 py-1.5 text-sm font-bold">
+        Đếm lại từ đầu
+      </button>
+    </details>
+  )
+}

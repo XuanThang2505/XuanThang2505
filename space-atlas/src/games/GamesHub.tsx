@@ -8,6 +8,7 @@
  * Kid rules everywhere: no losing, no timer, everything is spoken, a wrong tap just
  * says "Try again!" and (after two misses) the right answer starts to glow.
  */
+import { setSubPlace } from '../parents/usage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { HOME_LINES } from '../data/homeData'
 import { CardGrid, Pic, type CardItem } from './CardGrid'
@@ -351,6 +352,8 @@ export function GamesHub({
   section: 'play' | 'me'
 }) {
   const [game, setGame] = useState<Game>('menu')
+  useEffect(() => setSubPlace(game), [game])
+  useEffect(() => () => setSubPlace(''), [])
   const [popup, setPopup] = useState<number | null>(null)
   const [pending, setPending] = useState<number | null>(null)
   const seen = useRef(stickersUnlocked(stars))
