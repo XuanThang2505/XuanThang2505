@@ -34,6 +34,7 @@ import { BEDTIME, OVERVIEW_LINES, type PlanetWorldId, type WorldId } from './dat
 import { myPlanet } from './worlds/stores'
 import { JOURNEY_LINES, journey, markVisit, markWord, onPlanetDone } from './data/journey'
 const ExploreHost = lazy(() => import('./worlds/ExploreHost'))
+const MissionsHost = lazy(() => import('./missions/MissionsHost'))
 const HomeGames = lazy(() => import('./home/HomeGames'))
 import { FULL_SCREEN_MODES, type HomeMode } from './home/modes'
 import type { FindTap } from './home/FindIt'
@@ -77,6 +78,8 @@ export default function App() {
   const [door, setDoor] = useState<Door | 'home'>('home')
   const gamesOpen = door === 'play' || door === 'me'
   const [explore, setExplore] = useState<Explore | null>(null)
+  // 🚀 MISSIONS: launch, pilot, galaxy ride, inside the Earth (their own full screens)
+  const [missions, setMissions] = useState(false)
   // the 🎮 games of the Solar System screen: picker open?, which game, the last planet tapped
   const [pickerOpen, setPickerOpen] = useState(false)
   const [homeMode, setHomeMode] = useState<HomeMode>('free')
@@ -138,8 +141,8 @@ export default function App() {
   // ---- what the child uses (counted on this iPad only, shown to parents)
   useEffect(() => {
     if (!started) return
-    setBasePlace(door !== 'space' ? door : explore ? `explore:${explore.kind}` : bedtime ? 'space:bedtime' : homeMode !== 'free' ? `space:${homeMode}` : 'space')
-  }, [started, door, explore, bedtime, homeMode])
+    setBasePlace(door !== 'space' ? door : explore ? `explore:${explore.kind}` : missions ? 'space:missions' : bedtime ? 'space:bedtime' : homeMode !== 'free' ? `space:${homeMode}` : 'space')
+  }, [started, door, explore, missions, bedtime, homeMode])
 
   // ---- daily play time (a parent setting): counted while awake and on screen
   const [timeUp, setTimeUp] = useState(false)
@@ -376,6 +379,18 @@ export default function App() {
     stopSpeaking()
     setExplore(null)
   }, [])
+  const openMissions = useCallback(() => {
+    playPop()
+    stopSpeaking()
+    setEffect(null)
+    setActiveWord(null)
+    setCompareOn(false)
+    setMissions(true)
+  }, [])
+  const closeMissions = useCallback(() => {
+    stopSpeaking()
+    setMissions(false)
+  }, [])
   const cycleTime = useCallback(() => {
     setTimeScale((t) => {
       const n = t === 1 ? 5 : t === 5 ? 25 : 1
@@ -445,6 +460,7 @@ export default function App() {
       onWhy={() => planetId !== 'system' && openExplore({ kind: 'why', id: planetId })}
       onVS={() => openExplore({ kind: 'vs', id: planetId === 'system' || planetId === 'sun' ? undefined : planetId })}
       onGames={openPicker}
+      onMissions={openMissions}
     />
   )
 
@@ -462,8 +478,8 @@ export default function App() {
         onArrive={handleArrive}
         onPlanetTap={handlePlanetTap}
         onSelectPlanet={handleSelectPlanet}
-        paused={gamesOpen || sleeping || timeUp || !!explore || FULL_SCREEN_MODES.includes(homeMode)}
-        hidden={FULL_SCREEN_MODES.includes(homeMode)}
+        paused={gamesOpen || sleeping || timeUp || !!explore || missions || FULL_SCREEN_MODES.includes(homeMode)}
+        hidden={missions || FULL_SCREEN_MODES.includes(homeMode)}
         timeScale={timeScale}
         onExtra={onExtra}
         saver={settings.saver}
@@ -508,6 +524,24 @@ export default function App() {
         </Suspense>
       )}
 
+      {started && door === 'space' && missions && !explore && (
+        <Suspense fallback={<div className="absolute inset-0 z-30 flex items-center justify-center bg-space-deep text-6xl"><span className="animate-float">🚀</span></div>}>
+          <ScreenGuard name="missions" onLeave={closeMissions}>
+            <MissionsHost
+              stars={stars}
+              onClose={closeMissions}
+              onStar={addStar}
+              onSay={say}
+              onLand={(id) => {
+                // the ship arrived: land on that world (BACK from the surface returns to the 3D view)
+                setMissions(false)
+                openExplore({ kind: 'land', id })
+              }}
+            />
+          </ScreenGuard>
+        </Suspense>
+      )}
+
       {started && door === 'space' && bedtime && (
         <div className="pointer-events-none absolute inset-0 z-20 bg-space-dusk/40 font-nunito">
           <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-slate-900/80 px-4 py-1 text-lg font-black text-sky-100">🌙 Bedtime · Giờ đi ngủ</div>
@@ -541,7 +575,7 @@ export default function App() {
         </ScreenGuard>
       )}
 
-      {started && door === 'space' && !explore && !bedtime && homeMode === 'free' && (
+      {started && door === 'space' && !explore && !missions && !bedtime && homeMode === 'free' && (
         <IPadHUD
           planet={planet}
           currentId={planetId}

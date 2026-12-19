@@ -69,6 +69,10 @@ export const PLACE_NAMES: Record<string, string> = {
   'space:speed': '3D · Ai nhanh hơn',
   'space:daynight': '3D · Ngày và đêm',
   'space:bedtime': '3D · Giờ đi ngủ',
+  'space:missions:launch': 'Nhiệm vụ · Phóng tên lửa',
+  'space:missions:pilot': 'Nhiệm vụ · Lái tàu tới hành tinh',
+  'space:missions:galaxy': 'Nhiệm vụ · Bay trong Ngân Hà',
+  'space:missions:inside': 'Nhiệm vụ · Bên trong Trái Đất',
   'explore:land': 'Đáp xuống hành tinh',
   'explore:why': 'WHY? (Cosmo trả lời)',
   'explore:vs': 'VS (so hai hành tinh)',
@@ -98,5 +102,5 @@ export const PLACE_NAMES: Record<string, string> = {
 }
 /** Menus are not features: they are left out of the report. */
 export function isMenu(place: string) {
-  return place === 'home' || place.endsWith(':ocean') || place.endsWith(':planets') || place === 'play' || place === 'me' || place === 'stars'
+  return place === 'home' || place === 'space:missions' || place.endsWith(':ocean') || place.endsWith(':planets') || place === 'play' || place === 'me' || place === 'stars'
 }

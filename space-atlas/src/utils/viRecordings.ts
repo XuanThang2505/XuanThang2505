@@ -3,6 +3,7 @@
  * A parent's voice has correct tones and the child loves it; lines without a recording fall back
  * to the system Vietnamese voice.
  */
+import { missionTexts } from '../data/missionsData'
 import { skyTexts } from '../data/skyData'
 import { homeTexts } from '../data/homeData'
 import { FACTS, GAME_LINES, PLANETS, PUZZLE_LINES, QUIZ, STICKERS, SYSTEM_LESSON } from '../data/planetsData'
@@ -57,6 +58,7 @@ export function allViLines(): string[] {
   ;[...Object.values(SPLASH_LINES), ROCKET_LINES.build, ...ROCKET_LINES.count, ...ROCKET_LINES.trips, ...OCEAN_WORDS, ...ROCKET_COLORS].forEach((l) => out.push(l.vi))
   ;[...Object.values(DIVE_LINES), ...Object.values(WORKSHOP_LINES), ...Object.values(DOLPHIN_LEVEL_LINES), ...Object.values(FLY_LINES), ...ZONES, ...CREATURES].forEach((l) => out.push(l.vi))
   out.push(...Object.values(JOURNEY_LINES).map((l) => l.vi), PLAYTIME_LINES.timeUp.vi)
+  out.push(...missionTexts().vi)
   out.push(...skyTexts().vi, ...homeTexts().vi)
   out.push(...heroViTexts(), ...worldTexts().vi, ...Object.values(ME_LINES).map((l) => l.vi))
   PLANETS.forEach((p) => out.push(p.vietnameseSub, p.compare.vi))

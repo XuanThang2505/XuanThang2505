@@ -14,6 +14,7 @@ import { homeTexts } from '../src/data/homeData'
 import { homeGameTexts } from '../src/home/homeLines'
 import { journeyTexts } from '../src/data/journey'
 import { PLAYTIME_LINES } from '../src/parents/playtime'
+import { missionTexts } from '../src/data/missionsData'
 import { slugify } from '../src/utils/slug'
 
 const texts = new Set<string>()
@@ -53,6 +54,7 @@ texts.add(PLAYTIME_LINES.timeUp.en)
 // names in Title case so the voice reads them as words (the slug is the same)
 homeGameTexts(PLANETS.filter((p) => p.id !== 'sun').map((p) => p.englishName[0] + p.englishName.slice(1).toLowerCase())).forEach((t) => texts.add(t))
 
+missionTexts().en.forEach((t) => texts.add(t))
 const seen = new Map<string, string>()
 for (const t of texts) if (!seen.has(slugify(t))) seen.set(slugify(t), t)
 console.log(JSON.stringify([...seen].map(([slug, text]) => ({ slug, text })), null, 1))
