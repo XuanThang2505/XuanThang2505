@@ -127,10 +127,13 @@ export default function App() {
       timer = window.setTimeout(() => setSleeping(true), SLEEP_AFTER_MS)
     }
     arm()
+    // a touch, and also letting go of a held button (BOOST / GO in the missions), counts as playing
     window.addEventListener('pointerdown', arm, { passive: true })
+    window.addEventListener('pointerup', arm, { passive: true })
     return () => {
       window.clearTimeout(timer)
       window.removeEventListener('pointerdown', arm)
+      window.removeEventListener('pointerup', arm)
     }
   }, [started])
   useEffect(() => {
