@@ -38,6 +38,11 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
   const boost = useRef(false)
   const said = useRef(new Set<string>())
   const alive = useRef(true)
+  // milestone lines wait for each other: at BOOST speed two milestones come within a second
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const sayInTurn = (l: { en: string; vi: string }) => {
+    queue.current = queue.current.then(() => (alive.current ? onSay(l.en, l.vi) : undefined))
+  }
   const design = useRef(loadRocket()).current
   const sky = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
@@ -68,7 +73,7 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
     playRumble()
     setPhase('fly')
     await onSay(MISSION_LINES.blast.en, MISSION_LINES.blast.vi)
-    if (alive.current) void onSay(MISSION_LINES.boost.en, MISSION_LINES.boost.vi)
+    if (alive.current) sayInTurn(MISSION_LINES.boost)
   }
 
   // the climb: one loop, writes straight into the DOM; React only hears about the height 5×/s
@@ -95,9 +100,8 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
       for (const s of LAUNCH_STEPS) {
         if (h >= s.km && !said.current.has(s.line)) {
           said.current.add(s.line)
-          const line = MISSION_LINES[s.line]
           if (s.line === 'stage') playRumble()
-          void onSay(line.en, line.vi)
+          sayInTurn(MISSION_LINES[s.line])
         }
       }
       if (h >= TOP_KM) {
@@ -116,9 +120,8 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
     onStar()
     onStar()
     onStar()
-    const t = setTimeout(() => alive.current && void onSay(MISSION_LINES.vietnam.en, MISSION_LINES.vietnam.vi), 3500)
-    return () => clearTimeout(t)
-  }, [phase, onStar, onSay])
+    sayInTurn(MISSION_LINES.vietnam)
+  }, [phase, onStar])
 
   const rocketSize = c ? 120 : 200
   const flying = phase === 'fly' || phase === 'orbit'

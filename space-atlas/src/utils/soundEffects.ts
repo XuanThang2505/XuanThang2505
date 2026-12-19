@@ -63,6 +63,18 @@ export function getOutputVolume() {
  * clock; the next tap rebuilds the engine (iOS only allows that inside a tap) and, until then,
  * words are spoken with the iPad's own voice instead of silence.
  */
+/**
+ * The ghost engine is an iPhone / iPad (WebKit) bug, and the cure – nudging or rebuilding the
+ * engine – is only for there. On other machines a stopped clock usually means a broken sound
+ * device, where rebuilding the engine can freeze the page (seen on the test servers).
+ * Tests switch it on with window.__ghostRecovery = true.
+ */
+function ghostRecovery() {
+  if (typeof navigator === 'undefined') return false
+  if ((window as unknown as { __ghostRecovery?: boolean }).__ghostRecovery) return true
+  const ua = navigator.userAgent
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+}
 let clockSeen = -1
 let frozenChecks = 0
 /** The clock has moved at least once: only an engine that worked and then froze is a ghost
@@ -90,7 +102,7 @@ if (typeof window !== 'undefined') {
       nudged = false
     }
     frozenChecks = clockSeen >= 0 && t === clockSeen ? frozenChecks + 1 : 0
-    stale = everTicked && frozenChecks >= 2
+    stale = ghostRecovery() && everTicked && frozenChecks >= 2
     clockSeen = t
   }, 2000)
 }

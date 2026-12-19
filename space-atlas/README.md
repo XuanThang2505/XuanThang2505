@@ -120,7 +120,7 @@ Nút **🚀 MISSIONS** nằm cạnh 🎮 PLAY trên màn Hệ Mặt Trời 3D. B
 
 **Âm thanh:**
 - Âm thanh **bật sẵn**. Trong Góc phụ huynh (giữ 🔒 2 giây) có mục **🔊 Âm thanh**: công tắc bật/tắt và thanh **âm lượng** 10–100%. Thanh này chỉnh chung cho hiệu ứng, nhạc nền và giọng đọc, kể cả giọng của iPad, và được nhớ sau khi tắt app. Khi tắt tiếng, trang nhà hiện chữ "🔇 Tắt tiếng" để bố mẹ biết vì sao app im lặng.
-- **Sửa lỗi "lâu lâu mất tiếng"**: sau một cuộc gọi, Siri, báo thức hoặc khi app khác chiếm loa, iOS đôi khi để bộ phát âm thanh ở trạng thái "đang chạy" nhưng đồng hồ của nó đứng yên, nên không phát ra tiếng nào. App kiểm tra mỗi 2 giây; nếu thấy đồng hồ đứng, lần chạm kế tiếp sẽ dựng lại bộ phát (iOS chỉ cho làm việc này trong một lần chạm). Trong lúc chờ, câu nói được đọc bằng giọng của iPad thay vì im lặng.
+- **Sửa lỗi "lâu lâu mất tiếng"**: sau một cuộc gọi, Siri, báo thức hoặc khi app khác chiếm loa, iOS đôi khi để bộ phát âm thanh ở trạng thái "đang chạy" nhưng đồng hồ của nó đứng yên, nên không phát ra tiếng nào. App kiểm tra mỗi 2 giây; nếu thấy đồng hồ đứng, lần chạm kế tiếp sẽ dựng lại bộ phát (iOS chỉ cho làm việc này trong một lần chạm). Trong lúc chờ, câu nói được đọc bằng giọng của iPad thay vì im lặng. Cơ chế dựng lại này chỉ bật trên iPhone và iPad (lỗi này là của WebKit). Trên máy khác, đồng hồ đứng yên thường là do loa hỏng, và dựng lại bộ phát ở đó có thể làm trang bị đơ.
 - Giọng của iPad bị iOS "tạm dừng" sau khi app chạy nền nay được mở lại. Một câu bị ngắt giữa chừng không còn làm các câu sau đứng chờ mãi. App cũng kiểm tra lại âm thanh khi quay về từ trình duyệt.
 
 **📊 Bé dùng gì nhiều?** (trong Góc phụ huynh):
