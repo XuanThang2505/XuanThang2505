@@ -6,7 +6,7 @@ import { useCosmoStyle } from './cosmoStyle'
  * Cosmo, the little blue robot with a rocket backpack, and Splash, the space dolphin.
  * Pure SVG + CSS animations: no images to load, sharp on every screen.
  */
-function Eyes({ kind }: { kind: EyesId }) {
+function Eyes({ kind, still = false }: { kind: EyesId; still?: boolean }) {
   const c = '#67e8f9'
   if (kind === 'happy')
     return (
@@ -39,7 +39,7 @@ function Eyes({ kind }: { kind: EyesId }) {
     )
   }
   return (
-    <g className="animate-blink" style={{ transformOrigin: '60px 41px' }}>
+    <g className={still ? '' : 'animate-blink'} style={{ transformOrigin: '60px 41px' }}>
       <ellipse cx="49" cy="41" rx="5.5" ry="6.5" fill={c} />
       <ellipse cx="71" cy="41" rx="5.5" ry="6.5" fill={c} />
       <circle cx="51" cy="39" r="1.8" fill="#ecfeff" />
@@ -95,12 +95,15 @@ export function Cosmo({
   wave = true,
   fly = true,
   dance = false,
+  still = false,
 }: {
   size?: number
   cheer?: boolean
   wave?: boolean
   fly?: boolean
   dance?: boolean
+  /** no movement at all: for small, always-visible Cosmos (each moving part costs battery) */
+  still?: boolean
 }) {
   const style = useCosmoStyle()
   const col = ROCKET_COLORS[style.color] ?? ROCKET_COLORS[0]
@@ -110,7 +113,7 @@ export function Cosmo({
       width={size}
       height={size * 1.15}
       viewBox="0 0 120 138"
-      className={dance ? 'animate-dance' : cheer ? 'animate-word-pop' : 'animate-float'}
+      className={still ? '' : dance ? 'animate-dance' : cheer ? 'animate-word-pop' : 'animate-float'}
       role="img"
       aria-label="Cosmo the robot"
       style={{ overflow: 'visible' }}
@@ -127,7 +130,7 @@ export function Cosmo({
         </radialGradient>
       </defs>
       {fly && (
-        <g className="animate-flame" style={{ transformOrigin: '60px 112px' }}>
+        <g className={still ? '' : 'animate-flame'} style={{ transformOrigin: '60px 112px' }}>
           <ellipse cx="44" cy="122" rx="7" ry="15" fill="url(#cosmo-flame)" />
           <ellipse cx="76" cy="122" rx="7" ry="15" fill="url(#cosmo-flame)" />
         </g>
@@ -140,14 +143,14 @@ export function Cosmo({
       <path d="M51 82 L56 82 L58 77 L61 87 L64 80 L66 82 L70 82" stroke="#5eead4" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <rect x="22" y="70" width="18" height="11" rx="5.5" fill={col.main} />
       <circle cx="21" cy="76" r="6" fill="#fbbf24" />
-      <g className={wave || cheer || dance ? 'animate-wave' : ''} style={{ transformOrigin: '82px 76px' }}>
+      <g className={!still && (wave || cheer || dance) ? 'animate-wave' : ''} style={{ transformOrigin: '82px 76px' }}>
         <rect x="80" y="70" width="20" height="11" rx="5.5" fill={col.main} transform={cheer ? 'rotate(-45 82 76)' : undefined} />
         <circle cx={cheer ? 94 : 101} cy={cheer ? 61 : 76} r="6" fill="#fbbf24" />
       </g>
       {style.hat !== 'headphones' && style.hat !== 'cap' && style.hat !== 'crown' && (
         <>
           <line x1="60" y1="8" x2="60" y2="20" stroke="#bae6fd" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="60" cy="7" r="5.5" fill="#fb923c" className="animate-twinkle" style={{ transformOrigin: '60px 7px' }} />
+          <circle cx="60" cy="7" r="5.5" fill="#fb923c" className={still ? '' : 'animate-twinkle'} style={{ transformOrigin: '60px 7px' }} />
         </>
       )}
       <rect x="24" y="18" width="72" height="48" rx="22" fill={`url(#${gid})`} stroke="#e0f2fe" strokeWidth="2.5" />
@@ -155,7 +158,7 @@ export function Cosmo({
       <circle cx="98" cy="42" r="6" fill={col.dark} />
       <rect x="33" y="26" width="54" height="32" rx="15" fill="#082f49" />
       <ellipse cx="44" cy="31" rx="7" ry="2.6" fill="#7dd3fc" opacity="0.5" />
-      <Eyes kind={style.eyes} />
+      <Eyes kind={style.eyes} still={still} />
       <path d={cheer || dance ? 'M51 49 Q60 58 69 49' : 'M53 50 Q60 55 67 50'} stroke="#67e8f9" strokeWidth="2.5" fill="none" strokeLinecap="round" />
       <circle cx="40" cy="50" r="3" fill="#f9a8d4" opacity="0.7" />
       <circle cx="80" cy="50" r="3" fill="#f9a8d4" opacity="0.7" />

@@ -109,7 +109,7 @@ export function HomeScreen({ stars, onOpen, onSay, corner, muted = false }: { st
       {/* top line: hello + stars + parents */}
       <div className="flex items-center justify-between" style={{ height: topH, padding: `max(${c ? 6 : 12}px, env(safe-area-inset-top)) ${pad}px 0` }}>
         <div className="flex items-center gap-2">
-          <Cosmo size={c ? 40 : 64} />
+          <Cosmo size={c ? 40 : 64} still />
           <div className="leading-tight">
             <div className={`font-black ${c ? 'text-lg' : 'text-3xl'}`}>{me.name ? `Hi, ${me.name}!` : 'Space Atlas'}</div>
             <div className={`font-semibold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>{HOME_LINES.where.en} · {HOME_LINES.where.vi}</div>

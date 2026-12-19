@@ -114,6 +114,10 @@ Nút **🚀 MISSIONS** nằm cạnh 🎮 PLAY trên màn Hệ Mặt Trời 3D. B
   - **INSIDE**: quả địa cầu cắt một góc để thấy vỏ, lớp phủ, lõi ngoài và lõi trong phát sáng (kích thước theo tỉ lệ thật, riêng lớp vỏ vẽ dày hơn cho dễ thấy). Chạm vào một lớp để nghe tên và một câu giải thích. Ghim đỏ đánh dấu Việt Nam.
   - **SKY**: các tầng trời từ mặt đất lên: mây (10 km), máy bay (12 km), bóng thám không (35 km), sao băng (80 km), vũ trụ bắt đầu (100 km) và trạm vũ trụ (400 km).
 
+**Sửa lỗi hao pin, nóng máy (bản 10):**
+- Để âm thanh vẫn phát khi công tắc im lặng của iPad đang bật, app phát kèm một đoạn "im lặng" lặp lại. Trước đây đoạn này là một file WAV rỗng (không có mẫu âm nào). Phát lặp một file rỗng làm trình duyệt chạy lại liên tục không nghỉ, chiếm khoảng 90% thời gian xử lý ngay cả khi bé không chạm gì. Nay đó là một giây im lặng thật, lặp mỗi giây một lần: thời gian xử lý khi đứng yên giảm từ 4,5 giây xuống 0,2 giây trên mỗi 5 giây. Đoạn này cũng chỉ còn chạy trên iPhone và iPad (iOS cũ hơn 17), là nơi duy nhất cần nó.
+- Màn hình chào được gỡ hẳn sau khi mờ đi, thay vì nằm ẩn và tiếp tục chạy hoạt ảnh suốt phiên chơi. Cosmo nhỏ trên thanh tiêu đề trang nhà đứng yên.
+
 Ý tưởng lấy cảm hứng từ trò "Khám Phá Vũ Trụ" (Sân Chơi Vận Động). Toàn bộ code và hình vẽ được làm mới, không sao chép. Phần điều khiển bằng tay qua camera chưa làm: cần xin quyền camera và tải thêm thư viện nặng, không hợp với app cho trẻ nhỏ chạy offline.
 
 ## 🔊 Âm thanh không còn tự mất + bảng "Bé dùng gì" (bản 9)

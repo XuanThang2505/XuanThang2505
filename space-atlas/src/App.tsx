@@ -69,6 +69,12 @@ function loadSettings(): Settings {
 
 export default function App() {
   const [started, setStarted] = useState(false)
+  const [welcomeGone, setWelcomeGone] = useState(false)
+  useEffect(() => {
+    if (!started) return
+    const t = window.setTimeout(() => setWelcomeGone(true), 900)
+    return () => window.clearTimeout(t)
+  }, [started])
   const [planetId, setPlanetId] = useState<ViewId>('system')
   const [flying, setFlying] = useState(true)
   const [effect, setEffect] = useState<ActiveEffect | null>(null)
@@ -602,7 +608,9 @@ export default function App() {
         />
       )}
 
-      <WelcomeScreen onStart={handleStart} leaving={started} />
+      {/* the welcome screen fades out, then is removed: its waves and characters would keep
+          animating (and using the battery) behind everything for the whole session */}
+      {!welcomeGone && <WelcomeScreen onStart={handleStart} leaving={started} />}
 
       {!settings.onboarded && <ParentIntro settings={settings} onDone={setSettings} />}
 

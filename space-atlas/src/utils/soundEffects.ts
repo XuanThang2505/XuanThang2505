@@ -109,8 +109,39 @@ if (typeof window !== 'undefined') {
 
 // A looping silent <audio> tag moves iOS Safari into the "playback" audio session, so Web Audio
 // keeps playing even when the ring/silent switch is on (the child's iPad is usually muted).
-const SILENT_WAV =
-  'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
+// It must be real silence with a length: a WAV with no samples, played in a loop, restarts
+// without pause and kept the browser busy ~90% of the time (battery, heat, a sluggish app).
+// One second of 8 kHz silence loops once a second: nothing to notice.
+let silentUrl: string | null = null
+function silentWav() {
+  if (silentUrl) return silentUrl
+  const rate = 8000
+  const n = rate // 1 s, 8-bit mono
+  const buf = new ArrayBuffer(44 + n)
+  const v = new DataView(buf)
+  const str = (o: number, s: string) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)))
+  str(0, 'RIFF')
+  v.setUint32(4, 36 + n, true)
+  str(8, 'WAVE')
+  str(12, 'fmt ')
+  v.setUint32(16, 16, true)
+  v.setUint16(20, 1, true) // PCM
+  v.setUint16(22, 1, true) // mono
+  v.setUint32(24, rate, true)
+  v.setUint32(28, rate, true) // bytes per second
+  v.setUint16(32, 1, true)
+  v.setUint16(34, 8, true)
+  str(36, 'data')
+  v.setUint32(40, n, true)
+  new Uint8Array(buf, 44).fill(128) // 8-bit silence
+  silentUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))
+  return silentUrl
+}
+/** only iPhone / iPad need the trick (it is about the silent switch) */
+function isIOS() {
+  const ua = navigator.userAgent
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+}
 let keepAlive: HTMLAudioElement | null = null
 
 function setPlaybackSession() {
@@ -135,10 +166,10 @@ export function setAudioSleeping(on: boolean) {
 function startKeepAlive() {
   // iOS 17+ has navigator.audioSession, which already plays through the silent switch:
   // no need to keep a silent track running (it costs battery)
-  if ((navigator as Navigator & { audioSession?: unknown }).audioSession || audioSleeping || document.hidden) return
+  if ((navigator as Navigator & { audioSession?: unknown }).audioSession || !isIOS() || audioSleeping || document.hidden) return
   try {
     if (!keepAlive) {
-      keepAlive = new Audio(SILENT_WAV)
+      keepAlive = new Audio(silentWav())
       keepAlive.loop = true
       keepAlive.setAttribute('playsinline', '')
     }
