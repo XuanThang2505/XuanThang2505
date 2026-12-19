@@ -146,6 +146,8 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
           const E = L.w * 2.2
           const rise = Math.max(0, Math.min(1, (km - 90) / 200)) * L.h * 0.42
           const vnY = E * 0.08
+          // the huge map is drawn only once it can be seen (painting it costs a lot on the way up)
+          if (km < 85) return null
           return (
             <>
               <div

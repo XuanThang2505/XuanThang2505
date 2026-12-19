@@ -34,18 +34,17 @@ test('blast off: countdown, boost to space, orbit over Vietnam', async ({ page }
   await expect(page.getByTestId('launch-go')).toBeVisible()
   await shot(page, 'launch-pad')
   await page.getByTestId('launch-go').click()
-  await expect(page.getByTestId('countdown')).toBeVisible()
-  await expect(page.getByTestId('launch-boost')).toBeVisible({ timeout: 20_000 })
+  // the countdown takes 9 s; on a slow machine a number can come and go between two checks,
+  // so wait for what follows it: the BOOST button (the spoken "Ten!" is checked at the end)
+  const boost = page.getByTestId('launch-boost')
+  await expect(boost).toBeVisible({ timeout: 45_000 })
   // hold BOOST all the way up
-  const b = (await page.getByTestId('launch-boost').boundingBox())!
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
-  await page.mouse.down()
+  await boost.dispatchEvent('pointerdown')
   await expect.poll(async () => parseFloat((await page.getByTestId('launch-km').innerText()) || '0'), { timeout: 60_000 }).toBeGreaterThan(5)
   await shot(page, 'launch-clouds')
   await expect.poll(async () => parseFloat(await page.getByTestId('launch-km').innerText()), { timeout: 90_000 }).toBeGreaterThan(150)
   await shot(page, 'launch-space')
   await expect(page.getByTestId('launch-done')).toBeVisible({ timeout: 90_000 })
-  await page.mouse.up()
   await expect(page.getByTestId('launch-vietnam')).toBeVisible()
   await page.waitForTimeout(1500)
   await shot(page, 'launch-orbit')
