@@ -16,6 +16,18 @@ for (const [name, args] of Object.entries(SETUPS)) {
     const b = await chromium.launch({ args })
     const ctx = await b.newContext({ viewport: { width: 1194, height: 834 }, hasTouch: true, serviceWorkers: 'block', storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'space-atlas-settings', value: JSON.stringify({ saver: true, music: false, onboarded: true }) }] }] } })
     const page = await ctx.newPage()
+    // log every request slower than 1.5 s, and what is still open at each lap
+    const open = new Map<string, number>()
+    page.on('request', (r) => open.set(r.url() + '#' + Math.random(), Date.now()) && ((r as unknown as { __k: string }).__k = [...open.keys()].pop()!))
+    const done = (r: import('@playwright/test').Request, how: string) => {
+      const k = (r as unknown as { __k: string }).__k
+      const t = open.get(k)
+      open.delete(k)
+      if (t && Date.now() - t > 1500) console.log(`DIAG ${name} SLOW ${how} ${Date.now() - t}ms ${r.url().replace(/^.*4173/, '')}`)
+    }
+    page.on('requestfinished', (r) => done(r, 'ok'))
+    page.on('requestfailed', (r) => done(r, 'failed'))
+    page.on('console', (m) => m.type() !== 'log' && console.log(`DIAG ${name} console.${m.type()} ${m.text().slice(0, 160)}`))
     await page.addInitScript(() => {
       const w = window as unknown as { __frames: number }
       w.__frames = 0
@@ -23,7 +35,8 @@ for (const [name, args] of Object.entries(SETUPS)) {
       requestAnimationFrame(f)
     })
     const t0 = Date.now()
-    const lap = async (n: string) => console.log(`DIAG ${name} ${n} ${Date.now() - t0}ms frames=${await page.evaluate(() => (window as unknown as { __frames: number }).__frames)}`)
+    const lap = async (n: string) =>
+      console.log(`DIAG ${name} ${n} ${Date.now() - t0}ms frames=${await page.evaluate(() => (window as unknown as { __frames: number }).__frames)} open=${[...open.keys()].map((k) => k.replace(/^.*4173/, '').replace(/#.*/, '')).join(',')}`)
     await page.goto('http://localhost:4173/')
     await page.getByRole('button', { name: /TAP TO FLY/ }).click({ force: true })
     await page.getByTestId('home').waitFor()
