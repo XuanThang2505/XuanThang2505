@@ -12,8 +12,10 @@ type Log = { text: string; via: string }[]
 
 async function trackEngines(page: Page) {
   await page.addInitScript(() => {
-    const w = window as unknown as { __speechLog: Log; __ctxs: AudioContext[] }
+    const w = window as unknown as { __speechLog: Log; __ctxs: AudioContext[]; __ghostRecovery: boolean }
     w.__speechLog = []
+    // the ghost-engine cure runs only on iPhone / iPad: switch it on here (this is Chromium)
+    w.__ghostRecovery = true
     w.__ctxs = []
     const Orig = window.AudioContext
     window.AudioContext = class extends Orig {

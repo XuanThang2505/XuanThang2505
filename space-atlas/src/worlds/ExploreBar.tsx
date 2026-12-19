@@ -1,6 +1,6 @@
 /**
  * Row of explore buttons under the word card.
- *  Solar System: 🎮 PLAY (the four Solar System games) and MORE, which opens the extras:
+ *  Solar System: 🚀 MISSIONS, 🎮 PLAY (the four Solar System games) and MORE, which opens the extras:
  *                time machine (+ year counter), VS, my age, my planet, bedtime, passport
  *  A planet:     LAND!, see it in my room (AR, iPhone/iPad only), passport
  */
@@ -28,6 +28,7 @@ export function ExploreBar({
   onWhy,
   onVS,
   onGames,
+  onMissions,
 }: {
   view: ViewId
   flying: boolean
@@ -43,6 +44,8 @@ export function ExploreBar({
   onVS: () => void
   /** the 🎮 games of the Solar System screen */
   onGames: () => void
+  /** 🚀 MISSIONS: blast off, fly my ship, galaxy ride, inside the Earth */
+  onMissions: () => void
 }) {
   const c = L.compact
   const [years, setYears] = useState(0)
@@ -90,9 +93,28 @@ export function ExploreBar({
       PLAY
     </button>
   )
+  const missions = (
+    <button
+      key="missions"
+      data-testid="ex-missions"
+      onClick={() => {
+        playPop()
+        setMore(false)
+        onMissions()
+      }}
+      style={{ minHeight: c ? 52 : 72 }}
+      className={`pointer-events-auto flex shrink-0 items-center gap-2 rounded-3xl border-2 border-sky-200 bg-gradient-to-b from-sky-400 to-indigo-700 font-black text-white shadow-[0_0_30px_rgba(56,189,248,0.55)] active:scale-90 ${
+        c ? 'px-3 text-lg' : 'px-5 text-3xl'
+      }`}
+    >
+      <span className={c ? 'text-2xl' : 'text-4xl'}>🚀</span>
+      MISSIONS
+    </button>
+  )
   const items = system
     ? [
-        games,
+        // MORE open: the two big buttons step aside, so every small extra fits on the screen
+        ...(more || timeScale > 1 ? [] : [missions, games]),
         btn('ex-more', more ? '✕' : '➕', more ? 'CLOSE' : 'MORE', () => setMore((m) => !m), more),
         ...(more || timeScale > 1 ? extras() : []),
       ]

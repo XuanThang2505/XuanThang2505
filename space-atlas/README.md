@@ -93,11 +93,38 @@ App tự co giãn theo mọi màn hình, nằm ngang hay dọc, không cần cà
 
 Mã nguồn: `src/utils/useLayout.ts` (nhận diện kiểu màn hình), `src/index.css` (cỡ gốc), `IPadHUD.tsx`, `src/games/*`.
 
+## 🚀 MISSIONS: phóng tên lửa, lái tàu, bay trong Ngân Hà, bên trong Trái Đất (bản 10)
+
+Nút **🚀 MISSIONS** nằm cạnh 🎮 PLAY trên màn Hệ Mặt Trời 3D. Bấm vào sẽ mở 4 nhiệm vụ, mỗi nhiệm vụ là một màn riêng. Trong lúc chơi, cảnh 3D lớn được ẩn và dừng vẽ để đỡ tốn pin.
+
+- **🛫 Blast off**: tên lửa **do bé tự làm trong Rocket lab**, kèm ảnh của bé ở cửa sổ, đứng trên bệ phóng có cờ Việt Nam.
+  - Bé bấm nút đỏ LAUNCH, app đếm ngược "Ten… One… Blast off!".
+  - Giữ **BOOST** thì bay nhanh hơn. Thả tay ra tên lửa vẫn bay tiếp, nên bé luôn tới được vũ trụ.
+  - Trên đường: chim, mây, máy bay (11 km), tầng đẩy tách ra (65 km), bầu trời chuyển đen khi tới **100 km**, nơi vũ trụ bắt đầu.
+  - Sau đó Trái Đất cong dần hiện ra. Cuối cùng tên lửa vào quỹ đạo 400 km cạnh trạm vũ trụ, có ghim **Việt Nam** bên dưới. Thước độ cao bên phải ghi từng mốc.
+- **🚀 Fly my ship**: buồng lái tàu vũ trụ, bé chọn đích: Mặt Trăng, Sao Kim, Sao Hỏa, Sao Mộc, Sao Thổ hoặc Sao Hải Vương.
+  - Giữ **GO** để bay. Thả ra tàu vẫn trôi chậm, nên bé luôn tới nơi.
+  - **WARP** là siêu tốc: sao kéo thành vệt sáng, góc nhìn mở rộng.
+  - Thanh tiến trình ghi **khoảng cách thật còn lại** (ví dụ "Còn 51 triệu km"). Đi Sao Mộc trở ra sẽ bay qua vành đai tiểu hành tinh.
+  - Tới nơi, app cho biết "Đi ô tô thì mất khoảng 63 năm, tàu vũ trụ thật mất 7 tháng". Nút **LAND** đáp thẳng xuống hành tinh đó.
+- **🌌 Galaxy ride**: Mặt Trời không đứng yên mà kéo cả gia đình bay quanh dải Ngân Hà với tốc độ 230 km mỗi giây, mặt phẳng quỹ đạo nghiêng khoảng 60°. Mỗi hành tinh vẽ một **đường xoắn ốc** phía sau.
+  - Bé kéo để xoay góc nhìn và chạm vào hành tinh để nghe tên.
+  - Nút FAST cho các hành tinh quay nhanh hơn. Nút SPIRALS bật hoặc tắt vệt xoắn.
+- **🌍 Inside the Earth**:
+  - **INSIDE**: quả địa cầu cắt một góc để thấy vỏ, lớp phủ, lõi ngoài và lõi trong phát sáng (kích thước theo tỉ lệ thật, riêng lớp vỏ vẽ dày hơn cho dễ thấy). Chạm vào một lớp để nghe tên và một câu giải thích. Ghim đỏ đánh dấu Việt Nam.
+  - **SKY**: các tầng trời từ mặt đất lên: mây (10 km), máy bay (12 km), bóng thám không (35 km), sao băng (80 km), vũ trụ bắt đầu (100 km) và trạm vũ trụ (400 km).
+
+**Sửa lỗi hao pin, nóng máy (bản 10):**
+- Để âm thanh vẫn phát khi công tắc im lặng của iPad đang bật, app phát kèm một đoạn "im lặng" lặp lại. Trước đây đoạn này là một file WAV rỗng (không có mẫu âm nào). Phát lặp một file rỗng làm trình duyệt chạy lại liên tục không nghỉ, chiếm khoảng 90% thời gian xử lý ngay cả khi bé không chạm gì. Nay đó là một giây im lặng thật, lặp mỗi giây một lần: thời gian xử lý khi đứng yên giảm từ 4,5 giây xuống 0,2 giây trên mỗi 5 giây. Đoạn này cũng chỉ còn chạy trên iPhone và iPad (iOS cũ hơn 17), là nơi duy nhất cần nó.
+- Màn hình chào được gỡ hẳn sau khi mờ đi, thay vì nằm ẩn và tiếp tục chạy hoạt ảnh suốt phiên chơi. Cosmo nhỏ trên thanh tiêu đề trang nhà đứng yên.
+
+Ý tưởng lấy cảm hứng từ trò "Khám Phá Vũ Trụ" (Sân Chơi Vận Động). Toàn bộ code và hình vẽ được làm mới, không sao chép. Phần điều khiển bằng tay qua camera chưa làm: cần xin quyền camera và tải thêm thư viện nặng, không hợp với app cho trẻ nhỏ chạy offline.
+
 ## 🔊 Âm thanh không còn tự mất + bảng "Bé dùng gì" (bản 9)
 
 **Âm thanh:**
 - Âm thanh **bật sẵn**. Trong Góc phụ huynh (giữ 🔒 2 giây) có mục **🔊 Âm thanh**: công tắc bật/tắt và thanh **âm lượng** 10–100%. Thanh này chỉnh chung cho hiệu ứng, nhạc nền và giọng đọc, kể cả giọng của iPad, và được nhớ sau khi tắt app. Khi tắt tiếng, trang nhà hiện chữ "🔇 Tắt tiếng" để bố mẹ biết vì sao app im lặng.
-- **Sửa lỗi "lâu lâu mất tiếng"**: sau một cuộc gọi, Siri, báo thức hoặc khi app khác chiếm loa, iOS đôi khi để bộ phát âm thanh ở trạng thái "đang chạy" nhưng đồng hồ của nó đứng yên, nên không phát ra tiếng nào. App kiểm tra mỗi 2 giây; nếu thấy đồng hồ đứng, lần chạm kế tiếp sẽ dựng lại bộ phát (iOS chỉ cho làm việc này trong một lần chạm). Trong lúc chờ, câu nói được đọc bằng giọng của iPad thay vì im lặng.
+- **Sửa lỗi "lâu lâu mất tiếng"**: sau một cuộc gọi, Siri, báo thức hoặc khi app khác chiếm loa, iOS đôi khi để bộ phát âm thanh ở trạng thái "đang chạy" nhưng đồng hồ của nó đứng yên, nên không phát ra tiếng nào. App kiểm tra mỗi 2 giây; nếu thấy đồng hồ đứng, lần chạm kế tiếp sẽ dựng lại bộ phát (iOS chỉ cho làm việc này trong một lần chạm). Trong lúc chờ, câu nói được đọc bằng giọng của iPad thay vì im lặng. Cơ chế dựng lại này chỉ bật trên iPhone và iPad (lỗi này là của WebKit). Trên máy khác, đồng hồ đứng yên thường là do loa hỏng, và dựng lại bộ phát ở đó có thể làm trang bị đơ.
 - Giọng của iPad bị iOS "tạm dừng" sau khi app chạy nền nay được mở lại. Một câu bị ngắt giữa chừng không còn làm các câu sau đứng chờ mãi. App cũng kiểm tra lại âm thanh khi quay về từ trình duyệt.
 
 **📊 Bé dùng gì nhiều?** (trong Góc phụ huynh):
