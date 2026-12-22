@@ -7,8 +7,8 @@
  *   offline after the first start – also the parts the child has never opened. Files that did not
  *   change since the last version (same hash) are copied from the old cache, not downloaded again.
  */
-// bump on every release so old caches are dropped
-const CACHE = 'space-atlas-v14'
+// `vite build` puts a hash of all files here: every release gets its own cache, old ones are dropped
+const CACHE = 'space-atlas-__BUILD__'
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './audio/en/manifest.json']
 
 async function precacheAll() {
@@ -62,7 +62,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('space-atlas-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
 })

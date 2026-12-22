@@ -44,6 +44,34 @@ export const getVi = (text: string) => tx<Blob | undefined>('readonly', (s) => s
 export const deleteVi = (text: string) => tx('readwrite', (s) => s.delete(viKey(text))).then(() => undefined)
 export const listVi = () => tx<IDBValidKey[]>('readonly', (s) => s.getAllKeys()).then((k) => new Set(k.map(String))).catch(() => new Set<string>())
 
+/** A recording as text, so it fits in a JSON file. */
+export async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+export function base64ToBlob(data: string, mime: string): Blob {
+  const bin = atob(data)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return new Blob([bytes], { type: mime })
+}
+
+/** All recordings on this device by key (backup), and putting them back (restore). */
+export async function readAllVi(): Promise<{ key: string; blob: Blob }[]> {
+  const out: { key: string; blob: Blob }[] = []
+  for (const key of await listVi()) {
+    const blob = await tx<Blob | undefined>('readonly', (s) => s.get(key)).catch(() => undefined)
+    if (blob) out.push({ key, blob })
+  }
+  return out
+}
+export async function writeAllVi(clips: { key: string; blob: Blob }[]) {
+  await tx('readwrite', (s) => s.clear())
+  for (const c of clips) await tx('readwrite', (s) => s.put(c.blob, c.key))
+}
+
 /** Every Vietnamese line of the app, most important first (names, then phrases, facts, games, story). */
 export function allViLines(): string[] {
   const out: string[] = []
@@ -82,10 +110,7 @@ export async function exportViFile(): Promise<Blob> {
   for (const text of allViLines()) {
     const blob = await getVi(text)
     if (!blob) continue
-    const bytes = new Uint8Array(await blob.arrayBuffer())
-    let bin = ''
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-    clips.push({ slug: viKey(text), text, mime: blob.type, data: btoa(bin) })
+    clips.push({ slug: viKey(text), text, mime: blob.type, data: await blobToBase64(blob) })
   }
   return new Blob([JSON.stringify({ app: 'space-atlas', kind: 'vi-voice', version: 1, clips })], { type: 'application/json' })
 }

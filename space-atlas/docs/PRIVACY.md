@@ -16,6 +16,8 @@ Mọi thứ ứng dụng ghi nhớ đều chỉ nằm trên chính thiết bị 
 | Giọng thu âm của gia đình (tuỳ chọn) | Đọc tiếng Việt bằng giọng bố mẹ | Nút 🗑 ở từng câu, hoặc như trên |
 | Nhật ký lỗi (tối đa 20 dòng, không có thông tin cá nhân) | Để bố mẹ tự chép và gửi khi muốn báo lỗi | Nút "Xoá" trong cài đặt phụ huynh |
 
+**Bản sao lưu:** khi bố mẹ bấm "Lưu bản sao" (Góc phụ huynh › Sao lưu và chuyển máy), ứng dụng tạo một tệp chứa toàn bộ dữ liệu ở bảng trên, trừ nhật ký lỗi. Tệp chỉ đi tới nơi bố mẹ tự chọn. Trong tệp có thể có ảnh của bé và giọng của gia đình, nên hãy giữ tệp cho riêng mình.
+
 Ứng dụng chỉ xin quyền **micro** khi bố mẹ tự mở màn thu giọng, và quyền **ảnh/camera** khi bố mẹ tự chọn ảnh cho bé. Cả hai đều nằm sau cổng phụ huynh và không gửi đi đâu.
 
 ## Kết nối mạng
