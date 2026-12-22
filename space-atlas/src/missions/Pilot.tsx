@@ -23,6 +23,8 @@ const TEX: Record<string, string> = {
   moon: './textures/md/moon.jpg',
   venus: './textures/md/venus.jpg',
   mars: './textures/md/mars.jpg',
+  mercury: './textures/md/mercury.jpg',
+  uranus: './textures/md/uranus.jpg',
   jupiter: './textures/md/jupiter.jpg',
   saturn: './textures/md/saturn.jpg',
   neptune: './textures/md/neptune.jpg',

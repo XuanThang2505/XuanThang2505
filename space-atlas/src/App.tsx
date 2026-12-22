@@ -48,10 +48,11 @@ export interface Settings {
   /** All sound on/off (on by default) and its volume 0–100, set in the parents' corner */
   sound: boolean
   volume: number
+  /** Say the Vietnamese meaning after the English (on by default; a parent can turn it off) */
   vietnameseVoice: boolean
   /** Battery saver: lower resolution, no glow effect, 24 fps, no background sparkles */
   saver: boolean
-  /** Extras that are not about space (Splash's ocean, Captain Star): off unless a parent turns them on */
+  /** Extras that are not about space (Splash's ocean): off unless a parent turns them on */
   extras: boolean
   /** Daily play time in minutes; 0 = no limit */
   dailyMinutes: number
@@ -59,7 +60,7 @@ export interface Settings {
   onboarded: boolean
 }
 
-const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, sound: true, volume: 100, vietnameseVoice: false, saver: false, extras: false, dailyMinutes: 0, onboarded: false }
+const DEFAULT_SETTINGS: Settings = { rate: 'normal', autoRotate: true, music: true, sound: true, volume: 100, vietnameseVoice: true, saver: false, extras: false, dailyMinutes: 0, onboarded: false }
 /** Nobody touched the screen for this long → the app goes to sleep (nothing is drawn or played). */
 const SLEEP_AFTER_MS = 2 * 60_000
 
@@ -400,13 +401,6 @@ export default function App() {
     stopSpeaking()
     setMissions(false)
   }, [])
-  const cycleTime = useCallback(() => {
-    setTimeScale((t) => {
-      const n = t === 1 ? 5 : t === 5 ? 25 : 1
-      if (n > 1) say(OVERVIEW_LINES.time.en, OVERVIEW_LINES.time.vi)
-      return n
-    })
-  }, [say])
   const onExtra = useCallback(
     (what: 'comet' | 'myplanet') => {
       playSparkle()
@@ -455,9 +449,7 @@ export default function App() {
     <ExploreBar
       view={planetId}
       flying={flying}
-      timeScale={timeScale}
       L={layout}
-      onTime={cycleTime}
       onOpen={(k: ExploreKind) => openExplore({ kind: k })}
       onLand={() => planetId !== 'system' && planetId !== 'sun' && openExplore({ kind: 'land', id: planetId as WorldId })}
       onMoon={() => openExplore({ kind: 'land', id: 'moon' })}

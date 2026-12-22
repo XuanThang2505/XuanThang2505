@@ -1,7 +1,6 @@
 /** "A postcard from space": draws a picture card on a canvas that can be saved or shared. */
 import { useEffect, useState } from 'react'
 import { WORLD_LINES, WORLDS, worldInfo, type WorldId } from '../data/worldsData'
-import { loadHero } from '../data/heroData'
 import { meStore } from '../me/meStore'
 import type { Say } from '../games/ui'
 import { playPop, playSparkle } from '../utils/soundEffects'
@@ -113,7 +112,7 @@ async function draw(id: WorldId) {
   w.features.slice(0, 2).forEach((f, i) => g.fillText(f.emoji, 140 + i * 900, 720 - i * 40))
   // stamp + text
   const place = id === 'moon' ? 'the Moon' : p.englishName[0] + p.englishName.slice(1).toLowerCase()
-  const name = meStore.get().name || loadHero().name
+  const name = meStore.get().name
   const line1 = `Greetings from ${place}!`
   const line2 = `Chào từ ${p.vietnameseName}! ${name ? '– ' + name : ''} 💙`
   g.font = '900 60px Nunito, system-ui'

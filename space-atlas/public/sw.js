@@ -8,7 +8,7 @@
  *   change since the last version (same hash) are copied from the old cache, not downloaded again.
  */
 // bump on every release so old caches are dropped
-const CACHE = 'space-atlas-v13'
+const CACHE = 'space-atlas-v14'
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './audio/en/manifest.json']
 
 async function precacheAll() {

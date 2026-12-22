@@ -11,7 +11,6 @@ import { speak, stopSpeaking } from '../utils/speech'
 import { useLayout } from '../utils/useLayout'
 import { Cosmo } from '../story/Cosmo'
 import { MeAstronaut } from '../me/MeAstronaut'
-import { CaptainStar } from '../hero/CaptainStar'
 import { passport } from './stores'
 
 const Postcard = lazy(() => import('./Postcard').then((m) => ({ default: m.Postcard })))
@@ -306,7 +305,7 @@ export function SurfaceWorld({ id, onBack, onStar, onSay }: { id: WorldId; onBac
           <div className={`animate-word-pop relative rounded-card border-[10px] border-slate-700 bg-gradient-to-b from-sky-700 to-blue-950 shadow-2xl ${c ? 'w-[92vw] p-3' : 'w-[640px] p-6'}`}>
             <div className="absolute -top-4 left-4 rounded-md bg-rose-600 px-3 py-0.5 text-sm font-black">● SPACE WEATHER</div>
             <div className="flex items-center gap-4">
-              <CaptainStar size={c ? 110 : 180} />
+              <Cosmo size={c ? 100 : 160} />
               <div className="text-left">
                 <div className={`font-black ${c ? 'text-base' : 'text-2xl'}`}>{w.report.en}</div>
                 <div className={`mt-1 font-semibold text-sky-200 ${c ? 'text-xs' : 'text-base'}`}>{w.report.vi}</div>

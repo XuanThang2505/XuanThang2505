@@ -1,9 +1,9 @@
 /**
  * PLAY menu and the voice-led games. Stars earned are saved on the device.
  *
- *  - Build the Solar System (3+): drag planets onto their orbits, 3 levels → PlanetsHome.tsx
  *  - Which planet? (4+): hear a question, tap one of 3 planets
- *  - Line up! (4+): tap the 8 planets in order from the Sun
+ *  - Jigsaw (4+) and Memory (5+), in their own files
+ *  (Build the Solar System lives on the Solar System screen, under 🎮 PLAY.)
  *
  * Kid rules everywhere: no losing, no timer, everything is spoken, a wrong tap just
  * says "Try again!" and (after two misses) the right answer starts to glow.
@@ -19,7 +19,6 @@ import { useLayout } from '../utils/useLayout'
 import { PlanetBall2D } from './PlanetBall2D'
 import { MemoryPairs } from './MemoryPairs'
 import { PlanetJigsaw } from './PlanetJigsaw'
-import { PlanetsHome } from './PlanetsHome'
 import { NewStickerPopup, StickerBook, stickersUnlocked } from './StickerBook'
 import { StoryMode } from '../story/StoryMode'
 import { Station } from '../story/Station'
@@ -27,11 +26,8 @@ import { ShootingWish } from '../story/ShootingWish'
 import { loadRocket, loadStory } from '../data/storyData'
 import { RocketLab } from '../story/RocketLab'
 import { DeepSea } from '../story/DeepSea'
-import { HeroHQ } from '../hero/HeroHQ'
 import { MeScreen } from '../me/MeScreen'
 import { MeAstronaut } from '../me/MeAstronaut'
-import { CaptainStar } from '../hero/CaptainStar'
-import { loadHero } from '../data/heroData'
 import { RobotWorkshop } from '../story/RobotWorkshop'
 import { DolphinGame } from '../story/DolphinGame'
 import { RocketArt } from '../story/Rocket'
@@ -39,9 +35,9 @@ import { Cosmo, Splash } from '../story/Cosmo'
 import { Done, QuestionButton, Screen, shuffle, TopBar, wait } from './ui'
 
 import type { Say } from './ui'
-type Game = 'menu' | 'ocean' | 'planets' | 'home' | 'quiz' | 'order' | 'jigsaw' | 'memory' | 'stickers' | 'story' | 'station' | 'wish' | 'rocket' | 'dolphin' | 'sea' | 'workshop' | 'hero' | 'me' | 'sky'
+type Game = 'menu' | 'ocean' | 'planets' | 'quiz' | 'jigsaw' | 'memory' | 'stickers' | 'story' | 'station' | 'wish' | 'rocket' | 'dolphin' | 'sea' | 'workshop' | 'me' | 'sky'
 /** Games with their own big celebrations: a new-sticker popup waits until the child is back in the menu. */
-const CALM: Game[] = ['story', 'station', 'wish', 'rocket', 'dolphin', 'sea', 'workshop', 'hero', 'me', 'sky']
+const CALM: Game[] = ['story', 'station', 'wish', 'rocket', 'dolphin', 'sea', 'workshop', 'me', 'sky']
 
 import { loadStars, saveStars } from './stars'
 export { loadStars, saveStars }
@@ -63,7 +59,7 @@ function Menu({ id, extras, stars, onPick, onClose, onSay }: { id: MenuId; extra
     id === 'play'
       ? [
           // space only; the ocean games (not about space) appear at the end when a parent turns on the extras
-          { id: 'planets', art: <PlanetBall2D id="saturn" size={art(96)} />, en: 'Planet games', vi: 'Ghép, xếp, đoán, lật thẻ', tag: '5 GAMES', cls: 'from-fuchsia-500 via-violet-600 to-indigo-900' },
+          { id: 'planets', art: <PlanetBall2D id="saturn" size={art(96)} />, en: 'Planet games', vi: 'Đoán, ghép ảnh, lật thẻ', tag: '3 GAMES', cls: 'from-fuchsia-500 via-violet-600 to-indigo-900' },
           { id: 'story', art: <Cosmo size={art(110)} />, en: "Cosmo's mission", vi: story.finished ? 'Đã xong! Chơi lại nhé' : `Tìm pha lê · ${story.done}/8 💎`, tag: 'STORY', cls: 'from-sky-400 via-blue-600 to-indigo-900' },
           { id: 'rocket', art: <RocketArt design={loadRocket()} size={art(130)} flame={0.6} />, en: 'Rocket lab', vi: 'Làm tên lửa và phóng!', cls: 'from-cyan-400 via-sky-600 to-blue-900' },
           ...(extras ? [{ id: 'ocean', art: <Splash size={art(130)} />, en: "Splash's ocean", vi: 'Cá heo và lặn biển sâu', tag: 'BONUS', cls: 'from-teal-300 via-cyan-600 to-blue-900' }] : []),
@@ -71,7 +67,6 @@ function Menu({ id, extras, stars, onPick, onClose, onSay }: { id: MenuId; extra
       : id === 'me'
         ? [
             { id: 'me', art: <MeAstronaut size={art(130)} float={false} />, en: 'Me in space', vi: 'Ảnh và bộ đồ của con', cls: 'from-slate-300 via-sky-600 to-indigo-900' },
-            ...(extras ? [{ id: 'hero', art: <CaptainStar size={art(120)} cheer />, en: 'Captain Star', vi: `Siêu anh hùng · ${loadHero().done.length}/5 🎖️`, tag: 'HERO', cls: 'from-rose-500 via-blue-700 to-sky-600' }] : []),
             { id: 'stickers', art: <Pic e="🌟" />, en: 'My stickers', vi: `${stickersUnlocked(stars)}/12 hình dán`, cls: 'from-amber-300 via-orange-500 to-rose-700' },
             { id: 'station', art: <Pic e="🛰️" />, en: 'My station', vi: 'Trang trí trạm vũ trụ', cls: 'from-violet-500 via-indigo-700 to-slate-900' },
             { id: 'workshop', art: <Pic e="🔧" />, en: 'Robot shop', vi: 'Trang trí Cosmo', cls: 'from-cyan-500 via-teal-700 to-slate-900' },
@@ -82,9 +77,7 @@ function Menu({ id, extras, stars, onPick, onClose, onSay }: { id: MenuId; extra
               { id: 'sea', art: <Pic e="🤿" />, en: 'Deep sea dive', vi: 'Lặn tìm 14 con vật biển', cls: 'from-blue-400 via-indigo-700 to-slate-900' },
             ]
           : [
-              { id: 'home', art: <Pic e="🧩" />, en: 'Build the Solar System', vi: 'Xếp hệ Mặt Trời, 3 cấp', tag: '3+', cls: 'from-fuchsia-500 to-indigo-700' },
               { id: 'quiz', art: <Pic e="🎯" />, en: 'Which planet?', vi: 'Nghe và chọn', tag: '4+', cls: 'from-amber-400 to-orange-700' },
-              { id: 'order', art: <Pic e="🔢" />, en: 'Line up!', vi: 'Xếp theo thứ tự', tag: '4+', cls: 'from-emerald-400 to-teal-700' },
               { id: 'jigsaw', art: <Pic e="🖼️" />, en: 'Jigsaw', vi: 'Ghép ảnh hành tinh', tag: '4+', cls: 'from-sky-400 to-blue-800' },
               { id: 'memory', art: <Pic e="🃏" />, en: 'Memory', vi: 'Lật thẻ tìm cặp', tag: '5+', cls: 'from-rose-400 to-pink-800' },
             ]
@@ -222,117 +215,6 @@ function Quiz({ stars, onBack, onStar, onSay }: { stars: number; onBack: () => v
   )
 }
 
-// ---------------------------------------------------------------- line up
-function LineUp({ stars, onBack, onStar, onSay }: { stars: number; onBack: () => void; onStar: () => void; onSay: Say }) {
-  const L = useLayout()
-  const c = L.compact
-  const order = PLANET_ORDER
-  const [round, setRound] = useState(0)
-  const [pool, setPool] = useState(() => shuffle(order))
-  const [placed, setPlaced] = useState<PlanetId[]>([])
-  const [bad, setBad] = useState<PlanetId | null>(null)
-  const [misses, setMisses] = useState(0)
-  const [done, setDone] = useState(false)
-  const alive = useRef(true)
-  const next = order[placed.length]
-
-  useEffect(() => {
-    alive.current = true
-    const t = setTimeout(() => alive.current && onSay(GAME_LINES.lineUp.en, GAME_LINES.lineUp.vi), 700)
-    return () => clearTimeout(t)
-  }, [round, onSay])
-  useEffect(
-    () => () => {
-      alive.current = false
-      stopSpeaking()
-    },
-    [],
-  )
-
-  const pick = async (p: PlanetId) => {
-    if (done) return
-    if (p === next) {
-      playSparkle()
-      const now = [...placed, p]
-      setPlaced(now)
-      setPool((pl) => pl.filter((x) => x !== p))
-      setMisses(0)
-      setBad(null)
-      await speak(PLANET_MAP[p].englishName + '!')
-      if (now.length === order.length && alive.current) {
-        setDone(true)
-        onStar()
-        onStar()
-        await speak('Eight planets go around the Sun!')
-        if (alive.current) void speak(GAME_LINES.youDidIt.en, { interrupt: false })
-      }
-    } else {
-      setBad(p)
-      setMisses((m) => m + 1)
-      playBoing()
-      setTimeout(() => setBad(null), 500)
-      void speak(PUZZLE_LINES.tryAgain.en)
-    }
-  }
-
-  const again = () => {
-    stopSpeaking()
-    setPool(shuffle(order))
-    setPlaced([])
-    setMisses(0)
-    setDone(false)
-    setRound((r) => r + 1)
-  }
-
-  return (
-    <Screen>
-      <TopBar onBack={onBack} stars={stars} middle={<QuestionButton icon="🔢" en={GAME_LINES.lineUp.en} vi="Chạm theo thứ tự từ Mặt Trời ra xa" onSay={onSay} />} />
-      {/* the line: Sun + 8 numbered seats */}
-      <div className={`mx-3 flex items-center rounded-card border border-white/10 bg-slate-900/50 ${c ? 'gap-1 p-1.5' : 'gap-1 p-3 md:gap-2'}`}>
-        <PlanetBall2D id="sun" size={c ? 36 : 64} />
-        {order.map((_, i) => (
-          <div
-            key={i}
-            className={`flex aspect-square flex-1 items-center justify-center rounded-full border-2 border-dashed ${
-              placed[i] ? 'border-transparent' : i === placed.length ? 'animate-pulse border-amber-300' : 'border-white/25'
-            }`}
-          >
-            {placed[i] ? (
-              <span className="animate-word-pop">
-                <PlanetBall2D id={placed[i]} size={c ? (L.portrait ? 30 : 40) : 52} />
-              </span>
-            ) : (
-              <span className={`font-black text-white/50 ${c ? 'text-sm' : 'text-2xl'}`}>{i + 1}</span>
-            )}
-          </div>
-        ))}
-      </div>
-      {done ? (
-        <Done title="You did it!" sub="Giỏi quá! Tám hành tinh quay quanh Mặt Trời" stars={2} onAgain={again} onBack={onBack} />
-      ) : (
-        <div className={`flex flex-1 flex-wrap content-center items-center justify-center overflow-y-auto ${c ? 'gap-2 p-2' : 'gap-4 p-4'}`}>
-          {pool.map((p) => (
-            <button
-              key={p + round}
-              data-testid="lineup-option"
-              data-planet={p}
-              onClick={() => void pick(p)}
-              className={`flex flex-col items-center rounded-3xl border-4 bg-slate-900/60 shadow-xl active:scale-95 ${
-                c ? (L.portrait ? 'w-[88px] gap-0.5 p-1.5' : 'w-[100px] gap-0.5 p-1.5') : 'w-36 gap-2 p-3 lg:w-40'
-              } ${
-                bad === p ? 'animate-wiggle border-rose-400' : misses >= 2 && p === next ? 'animate-pulse border-amber-300' : 'border-white/10'
-              }`}
-            >
-              <PlanetBall2D id={p} size={c ? (L.portrait ? 54 : 56) : 84} />
-              <span className={`font-extrabold tracking-wide ${c ? 'text-caption' : 'text-base'}`}>{PLANET_MAP[p].englishName}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </Screen>
-  )
-}
-
 // ---------------------------------------------------------------- hub
 export function GamesHub({
   stars,
@@ -342,7 +224,7 @@ export function GamesHub({
   section,
   extras = false,
 }: {
-  /** show the games that are not about space (ocean, Captain Star) – a parent setting */
+  /** show the games that are not about space (Splash's ocean) – a parent setting */
   extras?: boolean
   stars: number
   onStar: () => void
@@ -382,13 +264,11 @@ export function GamesHub({
     setGame(g)
   }
   const OCEAN: Game[] = ['dolphin', 'sea']
-  const PLANET_GAMES: Game[] = ['home', 'quiz', 'order', 'jigsaw', 'memory']
+  const PLANET_GAMES: Game[] = ['quiz', 'jigsaw', 'memory']
   // BACK goes one step up: game → its group → PLAY / ME → home
   const back = () => go(OCEAN.includes(game) ? 'ocean' : PLANET_GAMES.includes(game) ? 'planets' : 'menu')
   let screen: React.ReactNode
-  if (game === 'home') screen = <PlanetsHome onExit={(to3D) => (to3D ? onClose(true) : back())} onSay={onSay} onWin={onStar} />
-  else if (game === 'quiz') screen = <Quiz stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
-  else if (game === 'order') screen = <LineUp stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
+  if (game === 'quiz') screen = <Quiz stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'jigsaw') screen = <PlanetJigsaw stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'memory') screen = <MemoryPairs stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'stickers') screen = <StickerBook stars={stars} onBack={back} onSay={onSay} />
@@ -397,7 +277,6 @@ export function GamesHub({
   else if (game === 'rocket') screen = <RocketLab stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'dolphin') screen = <DolphinGame stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'me') screen = <MeScreen stars={stars} onBack={back} onSay={onSay} />
-  else if (game === 'hero') screen = <HeroHQ stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'sea') screen = <DeepSea stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'workshop') screen = <RobotWorkshop stars={stars} onBack={back} onStar={onStar} onSay={onSay} />
   else if (game === 'wish') screen = <ShootingWish stars={stars} onBack={back} onStar={onStar} onSay={onSay} />

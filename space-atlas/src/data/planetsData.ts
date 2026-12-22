@@ -467,7 +467,6 @@ export const QUIZ: [string, string, string, PlanetId][] = [
 /** Other spoken lines used by the games. */
 export const GAME_LINES = {
   letsPlay: { en: "Let's play!", vi: 'Cùng chơi nhé!' },
-  lineUp: { en: 'Tap the planets in order!', vi: 'Chạm các hành tinh theo thứ tự từ Mặt Trời ra xa' },
   youDidIt: { en: 'You did it!', vi: 'Con làm được rồi!' },
   super: { en: 'Super!', vi: 'Tuyệt quá!' },
   buildPlanet: { en: 'Build the planet!', vi: 'Ghép hành tinh nào!' },

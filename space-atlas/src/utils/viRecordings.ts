@@ -9,7 +9,6 @@ import { homeTexts } from '../data/homeData'
 import { FACTS, GAME_LINES, PLANETS, PUZZLE_LINES, QUIZ, STICKERS, SYSTEM_LESSON } from '../data/planetsData'
 import { OCEAN_WORDS, ROCKET_COLORS, ROCKET_LINES, SPLASH_LINES, STATION_LINES, STORY, WISH_LINES } from '../data/storyData'
 import { CREATURES, DIVE_LINES, DOLPHIN_LEVEL_LINES, FLY_LINES, WORKSHOP_LINES, ZONES } from '../data/moreData'
-import { heroViTexts } from '../data/heroData'
 import { worldTexts } from '../data/worldsData'
 import { JOURNEY_LINES } from '../data/journey'
 import { PLAYTIME_LINES } from '../parents/playtime'
@@ -60,7 +59,7 @@ export function allViLines(): string[] {
   out.push(...Object.values(JOURNEY_LINES).map((l) => l.vi), PLAYTIME_LINES.timeUp.vi)
   out.push(...missionTexts().vi)
   out.push(...skyTexts().vi, ...homeTexts().vi)
-  out.push(...heroViTexts(), ...worldTexts().vi, ...Object.values(ME_LINES).map((l) => l.vi))
+  out.push(...worldTexts().vi, ...Object.values(ME_LINES).map((l) => l.vi))
   PLANETS.forEach((p) => out.push(p.vietnameseSub, p.compare.vi))
   out.push(SYSTEM_LESSON.vietnameseSub)
   Object.values(FACTS).forEach((list) => list.forEach((f) => out.push(f[2])))

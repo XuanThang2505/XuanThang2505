@@ -9,6 +9,9 @@ let master: GainNode | null = null
 let out: GainNode | null = null
 let userVolume = 1
 let musicGain: GainNode | null = null
+/** Turns the music down while a voice is speaking (see duckMusic). */
+let musicDuck: GainNode | null = null
+let speaking = 0
 let musicTimer: number | null = null
 let musicNodes: AudioNode[] = []
 
@@ -286,6 +289,7 @@ function resetContext() {
   everTicked = false
   nudged = false
   musicGain = null
+  musicDuck = null
   musicNodes = []
   if (musicTimer) window.clearInterval(musicTimer)
   musicTimer = null
@@ -405,22 +409,6 @@ export function playRumble() {
   tone(70, 2.8, { type: 'sawtooth', vol: 0.05, slideTo: 140, attack: 0.4 })
 }
 
-/** Short heroic fanfare (Captain Star arrives / mission complete). */
-export function playHeroTheme() {
-  const notes: [number, number, number][] = [
-    [392, 0, 0.18],
-    [523.25, 0.16, 0.18],
-    [659.25, 0.32, 0.18],
-    [783.99, 0.48, 0.5],
-    [659.25, 0.82, 0.14],
-    [783.99, 0.96, 0.7],
-  ]
-  notes.forEach(([f, d, len]) => {
-    tone(f, len, { type: 'square', vol: 0.05, delay: d })
-    tone(f / 2, len, { type: 'triangle', vol: 0.09, delay: d })
-  })
-}
-
 /** Comic "POW!" impact. */
 export function playPow() {
   noiseHit(0.35, 3000, 200, 0.45, 1)
@@ -449,6 +437,16 @@ export function playArrive() {
   ;[523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.5, { type: 'triangle', vol: 0.1, delay: i * 0.09 }))
 }
 
+/** Music level while a voice speaks: low enough that every word is clear. */
+const DUCKED = 0.3
+
+/** A voice line starts (true) or ends (false): the music dips under it and comes back after. */
+export function duckMusic(on: boolean) {
+  speaking = Math.max(0, speaking + (on ? 1 : -1))
+  if (!ctx || !musicDuck) return
+  musicDuck.gain.setTargetAtTime(speaking > 0 ? DUCKED : 1, ctx.currentTime, on ? 0.08 : 0.4)
+}
+
 /** Gentle ambient space pad (generated). */
 export function startMusic() {
   const c = ac()
@@ -459,8 +457,10 @@ export function startMusic() {
   const lp = c.createBiquadFilter()
   lp.type = 'lowpass'
   lp.frequency.value = 900
-  musicGain.connect(lp).connect(master)
-  musicNodes = [lp]
+  musicDuck = c.createGain()
+  musicDuck.gain.value = speaking > 0 ? DUCKED : 1
+  musicGain.connect(musicDuck).connect(lp).connect(master)
+  musicNodes = [musicDuck, lp]
 
   // Calm chord loop: Cmaj7 – Am7 – Fmaj7 – G6
   const chords = [
@@ -517,6 +517,7 @@ export function stopMusic() {
     }, 1200)
   }
   musicGain = null
+  musicDuck = null
   musicNodes = []
 }
 

@@ -23,7 +23,7 @@ export interface World {
   skyThings: { emoji: string; x: number; y: number; size: number }[]
   features: { emoji: string; en: string; vi: string; fact: string; x: number; y: number }[]
   hello: L
-  report: L // Captain Star's space weather report
+  report: L // Cosmo's space weather report
 }
 
 export const WORLDS: Record<WorldId, World> = {
@@ -232,25 +232,11 @@ export const WORLD_LINES = {
 
 // ---------------------------------------------------------------- overview extras
 export const OVERVIEW_LINES = {
-  age: { en: 'How old are you on other planets?', vi: 'Con bao nhiêu tuổi trên các hành tinh khác?' },
-  time: { en: 'Faster time!', vi: 'Thời gian chạy nhanh hơn!' },
   oneYear: { en: 'One year! Earth went around the Sun!', vi: 'Một năm! Trái Đất đã đi hết một vòng quanh Mặt Trời!' },
   comet: { en: 'COMET!', vi: 'Sao chổi!' },
   myPlanet: { en: 'MY PLANET!', vi: 'Hành tinh của con!' },
   buildPlanet: { en: 'Make your own planet!', vi: 'Tự tạo hành tinh của con!' },
 }
-/** Real year lengths in Earth days (for "your age on other planets"). */
-export const YEAR_DAYS: Record<PlanetWorldId, number> = {
-  mercury: 88,
-  venus: 224.7,
-  earth: 365.25,
-  mars: 687,
-  jupiter: 4333,
-  saturn: 10759,
-  uranus: 30687,
-  neptune: 60190,
-}
-
 // ---------------------------------------------------------------- bedtime planetarium
 export const BEDTIME: { id: PlanetWorldId | 'sun' | 'system'; line: L }[] = [
   { id: 'system', line: { en: "Let's take a quiet trip through space.", vi: 'Cùng đi một chuyến nhẹ nhàng qua vũ trụ nhé.' } },
