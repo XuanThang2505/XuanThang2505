@@ -93,6 +93,10 @@ App tự co giãn theo mọi màn hình, nằm ngang hay dọc, không cần cà
 
 Mã nguồn: `src/utils/useLayout.ts` (nhận diện kiểu màn hình), `src/index.css` (cỡ gốc), `IPadHUD.tsx`, `src/games/*`.
 
+## 💾 Sao lưu và chuyển máy
+
+Góc phụ huynh › **Sao lưu và chuyển máy**: lưu mọi thứ của bé (sao, hộ chiếu, tên lửa, cài đặt, ảnh, giọng thu âm) vào một tệp, rồi khôi phục trên iPad khác hoặc địa chỉ mới của app. Tệp hỏng hoặc không đúng loại thì dữ liệu trên máy giữ nguyên. Mã: `src/utils/backup.ts`.
+
 ## 🔊 Giọng rõ hơn, app gọn hơn, thêm đáp xuống Mặt Trăng (bản 11)
 
 **Giọng đọc:**
@@ -201,7 +205,7 @@ Nguồn dữ liệu sao: vị trí chòm sao theo Yale Bright Star Catalogue (ph
 
 - **Me in space** (thẻ lớn đầu tiên trong PLAY): phi hành gia mang **mặt thật của bé**. Bố mẹ **giữ nút 2 giây** → chọn/chụp ảnh → kéo và phóng to cho khuôn mặt vào vòng tròn. Ảnh được thu nhỏ (~384 px, ~10–40 KB) và **chỉ lưu trong iPad (localStorage)**, không gửi đi đâu; có nút xóa ảnh.
 - 3 bộ đồ kiểu thật: **đồ đi bộ ngoài không gian** (trắng, ba lô dưỡng sinh, bảng điều khiển ngực, khớp gối/khuỷu), **đồ phóng tàu** (cam), **đồ siêu anh hùng** (màu từ Hero suit, áo choàng). Cờ Việt Nam trên vai, huy hiệu nhiệm vụ, bảng tên, kính mũ vàng (kéo xuống nửa).
-- Bé xuất hiện ở: màn hình chào ("Hi, Bin!"), phi công **ME** trong Rocket lab (mặt trong cửa sổ tên lửa), người đứng và **nhảy** trên bề mặt hành tinh, **bưu thiếp**, thẻ tốt nghiệp anh hùng.
+- Bé xuất hiện ở: màn hình chào ("Hi, …!" kèm tên bé), phi công **ME** trong Rocket lab (mặt trong cửa sổ tên lửa), người đứng và **nhảy** trên bề mặt hành tinh, **bưu thiếp**, thẻ tốt nghiệp anh hùng.
 - **🌙 Mặt Trăng** là điểm đáp mới (nút **MOON!** khi đang xem Trái Đất): trọng lực 1/6, trời đen, Trái Đất trên trời, dấu chân, miệng hố.
 - **📷 REAL PHOTO** khi đứng trên một thế giới: ảnh thật, toàn cảnh lướt chậm, có chú thích song ngữ và nguồn.
 

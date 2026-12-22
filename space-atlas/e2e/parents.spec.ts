@@ -1,15 +1,9 @@
-import { type Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { openHome, watchErrors } from './helpers'
+import { openHome, openParentPanel, passGate, watchErrors } from './helpers'
 
 const todayIso = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-async function passGate(page: Page) {
-  const gate = page.getByTestId('parent-gate')
-  await expect(gate).toBeVisible()
-  await page.getByTestId(`gate-${await gate.getAttribute('data-answer')}`).click()
 }
 
 test('first start: a short introduction for the parent, then the welcome screen', async ({ page }) => {
@@ -57,13 +51,7 @@ test('parent settings show what the child has learned', async ({ page }) => {
     localStorage.setItem('space-atlas-journey', JSON.stringify({ visited: ['mars'], words: ['mars:RED'] }))
   })
   await openHome(page)
-  const lock = page.getByTestId('lock').first()
-  const b = (await lock.boundingBox())!
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
-  await page.mouse.down()
-  await page.waitForTimeout(2300)
-  await page.mouse.up()
-  await passGate(page)
+  await openParentPanel(page)
   const learned = page.getByTestId('learned')
   await expect(learned).toContainText('MARS')
   await expect(learned).toContainText('RED')

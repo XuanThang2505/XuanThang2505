@@ -42,3 +42,21 @@ export async function openSpace(page: Page) {
   )
   await expect(page.getByTestId('dock')).toBeVisible({ timeout: 20_000 })
 }
+
+/** The grown-up question behind the 🔒. */
+export async function passGate(page: Page) {
+  const gate = page.getByTestId('parent-gate')
+  await expect(gate).toBeVisible()
+  await page.getByTestId(`gate-${await gate.getAttribute('data-answer')}`).click()
+}
+
+/** Home → parent settings: hold the 🔒 for 2 seconds, then answer the question. */
+export async function openParentPanel(page: Page) {
+  const b = (await page.getByTestId('lock').first().boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(2300)
+  await page.mouse.up()
+  await passGate(page)
+  await expect(page.getByTestId('parent-panel')).toBeVisible()
+}

@@ -7,6 +7,7 @@ import { skyStore } from '../data/skyData'
 import { clearErrors, readErrors } from '../utils/errorLog'
 import { speak } from '../utils/speech'
 import { ensureAudio, playPop, playSparkle, setOutputVolume } from '../utils/soundEffects'
+import { BackupBox } from './BackupBox'
 import { isMenu, PLACE_NAMES, resetUsage, usage } from './usage'
 import { today } from './playtime'
 import { loadStory } from '../data/storyData'
@@ -250,6 +251,7 @@ function ParentPanel({
               Mở màn hình thu âm
             </button>
           </div>
+          <BackupBox />
           <ErrorLogBox />
           <details data-testid="credits" className="rounded-2xl bg-white/5 px-4 py-3 text-white">
             <summary className="cursor-pointer text-lg font-bold">📜 Quyền riêng tư & ghi công</summary>

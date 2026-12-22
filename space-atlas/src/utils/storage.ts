@@ -67,7 +67,10 @@ function rawRemove(key: string) {
     /* storage switched off */
   }
 }
+/** After a restore nothing may be saved until the page reloads: screens still hold the old data. */
+let frozen = false
 function rawSet(key: string, value: string) {
+  if (frozen) return
   try {
     localStorage.setItem(key, value)
   } catch {
@@ -135,6 +138,39 @@ export function savedStore<T extends object>(key: StorageKey, defaults: T) {
       return useSyncExternalStore(subscribe, () => value)
     },
   }
+}
+
+// ---------------------------------------------------------------- backup (see utils/backup.ts)
+/** What a backup carries: everything the app saves except the error list of this device. */
+const BACKUP_KEYS = Object.values(KEYS).filter((k) => k !== KEYS.errors)
+
+export function exportSaved(): { version: number; data: Record<string, string> } {
+  const data: Record<string, string> = {}
+  for (const k of BACKUP_KEYS) {
+    const v = rawGet(k)
+    if (v != null) data[k] = v
+  }
+  return { version: STORAGE_VERSION, data }
+}
+
+/**
+ * Replaces everything saved on this device with `data`; all or nothing. The page must be reloaded
+ * right after: the migrations then upgrade data that comes from an older version of the app.
+ */
+export function importSaved(version: number, data: Record<string, string>) {
+  const before = exportSaved()
+  const put = (v: number, d: Record<string, string>) => {
+    for (const k of BACKUP_KEYS) rawRemove(k)
+    for (const k of BACKUP_KEYS) if (d[k] != null) localStorage.setItem(k, d[k])
+    localStorage.setItem(VERSION_KEY, String(v))
+  }
+  try {
+    put(version, data)
+  } catch (e) {
+    put(before.version, before.data)
+    throw e
+  }
+  frozen = true
 }
 
 // Every saved store imports this file first, so the data is upgraded before anything reads it.
