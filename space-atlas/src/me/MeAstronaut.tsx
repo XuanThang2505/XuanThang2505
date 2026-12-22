@@ -3,8 +3,6 @@
  * helmet, with a real-style space suit – white spacewalk suit, orange launch suit or hero suit.
  */
 import { useId } from 'react'
-import { EMBLEMS } from '../data/heroData'
-import { HERO_COLORS, useHeroStyle } from '../hero/heroStyle'
 import { meStore, type SuitId } from './meStore'
 
 const star5 = (cx: number, cy: number, R: number) =>
@@ -32,11 +30,11 @@ function Face({ photo, clip }: { photo: string | null; clip: string }) {
 
 export function MeAstronaut({ size = 200, suit: suitOverride, cheer = false, float = true }: { size?: number; suit?: SuitId; cheer?: boolean; float?: boolean }) {
   const me = meStore.use()
-  const hero = useHeroStyle()
   const uid = useId().replace(/:/g, '')
   const suit = suitOverride ?? me.suit
-  const heroCol = HERO_COLORS[hero.suit] ?? HERO_COLORS[0]
-  const capeCol = HERO_COLORS[hero.cape] ?? HERO_COLORS[3]
+  // hero suit: blue, with a red cape and boots and a star on the chest
+  const heroCol = { main: '#38bdf8', dark: '#0369a1' }
+  const capeCol = { main: '#f87171', dark: '#b91c1c' }
   const pal =
     suit === 'launch'
       ? { body: '#f97316', edge: '#c2410c', joint: '#ea580c', glove: '#57534e', boot: '#1f2937', ring: '#1d4ed8' }
@@ -44,7 +42,7 @@ export function MeAstronaut({ size = 200, suit: suitOverride, cheer = false, flo
         ? { body: heroCol.main, edge: heroCol.dark, joint: heroCol.dark, glove: '#f8fafc', boot: capeCol.main, ring: '#e2e8f0' }
         : { body: '#f8fafc', edge: '#cbd5e1', joint: '#cbd5e1', glove: '#94a3b8', boot: '#94a3b8', ring: '#cbd5e1' }
   const name = (me.name || 'ME').toUpperCase().slice(0, 10)
-  const emblem = EMBLEMS.find((e) => e.id === hero.emblem)?.icon ?? '⭐'
+  const emblem = '⭐'
   return (
     <svg
       width={size * 0.7}

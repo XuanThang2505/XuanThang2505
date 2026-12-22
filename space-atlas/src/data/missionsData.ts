@@ -1,15 +1,17 @@
 /**
  * MISSIONS on the Solar System screen: blast off from Vietnam, pilot a spaceship to a planet,
- * ride with the Sun around the Milky Way, look inside the Earth and up through its sky.
+ * land softly on the Moon, ride with the Sun around the Milky Way, look inside the Earth and up
+ * through its sky.
  * Numbers are real (rounded for children); every English line has a recorded clip.
  */
 export type L = { en: string; vi: string }
 
-export type MissionId = 'launch' | 'pilot' | 'galaxy' | 'inside'
+export type MissionId = 'launch' | 'pilot' | 'moon' | 'galaxy' | 'inside'
 
 export const MISSION_CARDS: { id: MissionId; icon: string; name: L; age: string }[] = [
   { id: 'launch', icon: '🛫', name: { en: 'Blast off!', vi: 'Phóng tên lửa' }, age: '3+' },
   { id: 'pilot', icon: '🚀', name: { en: 'Fly my ship!', vi: 'Lái tàu tới hành tinh' }, age: '4+' },
+  { id: 'moon', icon: '🌙', name: { en: 'Land on the Moon!', vi: 'Đáp xuống Mặt Trăng' }, age: '4+' },
   { id: 'galaxy', icon: '🌌', name: { en: 'Galaxy ride!', vi: 'Bay trong Ngân Hà' }, age: '4+' },
   { id: 'inside', icon: '🌍', name: { en: 'Inside the Earth!', vi: 'Bên trong Trái Đất' }, age: '4+' },
 ]
@@ -44,13 +46,20 @@ export const MISSION_LINES = {
   sky: { en: 'Now let us fly up through the sky!', vi: 'Giờ cùng bay lên qua các tầng trời nhé!' },
 }
 
-/** Destinations of the pilot mission: real distance from Earth at its closest, how long a car and a real spacecraft take. */
-export const TRIPS: { id: 'moon' | 'venus' | 'mars' | 'jupiter' | 'saturn' | 'neptune'; name: L; km: number; kmLabel: L; car: L; ship: L; color: string; size: number; rocks?: boolean }[] = [
+export type TripId = 'moon' | 'venus' | 'mars' | 'mercury' | 'jupiter' | 'saturn' | 'uranus' | 'neptune'
+/**
+ * Destinations of the pilot mission, nearest first: real distance from Earth at its closest, how
+ * long a car (100 km/h, never stopping) and a real spacecraft took (Mariner 10 to Mercury,
+ * Voyager 2 to Uranus and Neptune, Juno to Jupiter, Cassini to Saturn).
+ */
+export const TRIPS: { id: TripId; name: L; km: number; kmLabel: L; car: L; ship: L; color: string; size: number; rocks?: boolean }[] = [
   { id: 'moon', name: { en: 'The Moon!', vi: 'Mặt Trăng' }, km: 384_400, kmLabel: { en: '384 thousand km', vi: '384 nghìn km' }, car: { en: 'about 160 days', vi: 'khoảng 160 ngày' }, ship: { en: '3 days', vi: '3 ngày' }, color: '#e7e5e4', size: 1 },
   { id: 'venus', name: { en: 'Venus!', vi: 'Sao Kim' }, km: 38_000_000, kmLabel: { en: '38 million km', vi: '38 triệu km' }, car: { en: 'about 43 years', vi: 'khoảng 43 năm' }, ship: { en: '4 months', vi: '4 tháng' }, color: '#fcd34d', size: 1.6 },
   { id: 'mars', name: { en: 'Mars!', vi: 'Sao Hỏa' }, km: 55_000_000, kmLabel: { en: '55 million km', vi: '55 triệu km' }, car: { en: 'about 63 years', vi: 'khoảng 63 năm' }, ship: { en: '7 months', vi: '7 tháng' }, color: '#f97316', size: 1.3 },
+  { id: 'mercury', name: { en: 'Mercury!', vi: 'Sao Thủy' }, km: 77_000_000, kmLabel: { en: '77 million km', vi: '77 triệu km' }, car: { en: 'about 88 years', vi: 'khoảng 88 năm' }, ship: { en: '5 months', vi: '5 tháng' }, color: '#a8a29e', size: 1 },
   { id: 'jupiter', name: { en: 'Jupiter!', vi: 'Sao Mộc' }, km: 588_000_000, kmLabel: { en: '588 million km', vi: '588 triệu km' }, car: { en: 'about 670 years', vi: 'khoảng 670 năm' }, ship: { en: '5 years', vi: '5 năm' }, color: '#d6a46b', size: 3.4, rocks: true },
   { id: 'saturn', name: { en: 'Saturn!', vi: 'Sao Thổ' }, km: 1_200_000_000, kmLabel: { en: '1.2 billion km', vi: '1,2 tỉ km' }, car: { en: 'about 1,400 years', vi: 'khoảng 1.400 năm' }, ship: { en: '7 years', vi: '7 năm' }, color: '#eab308', size: 3, rocks: true },
+  { id: 'uranus', name: { en: 'Uranus!', vi: 'Sao Thiên Vương' }, km: 2_600_000_000, kmLabel: { en: '2.6 billion km', vi: '2,6 tỉ km' }, car: { en: 'about 3,000 years', vi: 'khoảng 3.000 năm' }, ship: { en: '8 and a half years', vi: '8 năm rưỡi' }, color: '#67e8f9', size: 2.5, rocks: true },
   { id: 'neptune', name: { en: 'Neptune!', vi: 'Sao Hải Vương' }, km: 4_300_000_000, kmLabel: { en: '4.3 billion km', vi: '4,3 tỉ km' }, car: { en: 'about 4,900 years', vi: 'khoảng 4.900 năm' }, ship: { en: '12 years', vi: '12 năm' }, color: '#3b82f6', size: 2.4, rocks: true },
 ]
 export const TRIP_LINES = {
@@ -84,6 +93,19 @@ export const SKY_LAYERS: { id: string; km: number; icon: string; name: L }[] = [
   { id: 'station', km: 400, icon: '🛰️', name: { en: 'The space station flies here.', vi: 'Trạm vũ trụ bay ở đây.' } },
 ]
 
+/** LAND ON THE MOON: hold THRUST to slow the rocket down and touch the pad gently. */
+export const MOON_LINES = {
+  intro: { en: "Let's land on the Moon!", vi: 'Cùng đáp xuống Mặt Trăng nhé!' },
+  hold: { en: 'Hold THRUST to slow down!', vi: 'Giữ nút THRUST để tên lửa chậm lại!' },
+  slow: { en: 'Slow down! Slow down!', vi: 'Chậm lại! Chậm lại!' },
+  good: { en: 'Good! Nice and slow.', vi: 'Giỏi lắm! Chậm và nhẹ nhàng.' },
+  bump: { en: 'Bump! A bit too fast. Try again, softer!', vi: 'Bịch! Hơi nhanh quá. Thử lại nhẹ hơn nhé!' },
+  touchdown: { en: 'Touchdown! A soft landing on the Moon!', vi: 'Chạm đất! Mình đáp xuống Mặt Trăng thật nhẹ nhàng!' },
+  tapFlag: { en: 'Tap the flag!', vi: 'Chạm vào lá cờ nhé!' },
+  flag: { en: 'Our flag is on the Moon!', vi: 'Cờ của mình đã cắm trên Mặt Trăng!' },
+  jump: { en: 'On the Moon, you can jump six times higher!', vi: 'Trên Mặt Trăng, con nhảy cao gấp sáu lần ở nhà đấy!' },
+}
+
 export const COUNTDOWN = ['Ten!', 'Nine!', 'Eight!', 'Seven!', 'Six!', 'Five!', 'Four!', 'Three!', 'Two!', 'One!']
 
 export function missionTexts(): { en: string[]; vi: string[] } {
@@ -94,6 +116,7 @@ export function missionTexts(): { en: string[]; vi: string[] } {
   Object.values(MISSION_LINES).forEach(add)
   TRIPS.forEach((t) => (add(t.name), add(t.kmLabel), add(t.car), add(t.ship)))
   Object.values(TRIP_LINES).forEach(add)
+  Object.values(MOON_LINES).forEach(add)
   LAUNCH_STEPS.forEach((s) => add(s.label))
   EARTH_LAYERS.forEach((l) => (add(l.name), add(l.fact)))
   SKY_LAYERS.forEach((l) => add(l.name))

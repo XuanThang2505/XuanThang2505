@@ -19,11 +19,16 @@ test('PLAY menu: only space games, planet games first', async ({ page }) => {
   await page.getByTestId('back').click()
   await page.getByTestId('door-play').click()
   await cards.first().click()
-  await expect(page.getByText('Build the Solar System')).toBeVisible()
+  // three planet games; "Build the Solar System" lives on the Solar System screen (🎮 PLAY)
+  await expect(page.getByText('Which planet?')).toBeVisible()
+  await expect(page.getByText('Jigsaw')).toBeVisible()
+  await expect(page.getByText('Memory')).toBeVisible()
+  await expect(page.getByText('Build the Solar System')).toHaveCount(0)
+  await expect(page.getByText('Line up!')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
-test('PLAY menu: the ocean and Captain Star come back when a parent turns on the extras', async ({ page }) => {
+test('PLAY menu: the ocean comes back when a parent turns on the extras', async ({ page }) => {
   await page.addInitScript(() => {
     const s = JSON.parse(localStorage.getItem('space-atlas-settings') ?? '{}')
     localStorage.setItem('space-atlas-settings', JSON.stringify({ ...s, extras: true }))
@@ -35,5 +40,7 @@ test('PLAY menu: the ocean and Captain Star come back when a parent turns on the
   await expect(cards.last()).toContainText("Splash's ocean")
   await page.getByTestId('back').click()
   await page.getByTestId('door-me').click()
-  await expect(page.getByText('Captain Star')).toBeVisible()
+  await expect(page.getByText('Me in space')).toBeVisible()
+  // Captain Star's corner was removed
+  await expect(page.getByText('Captain Star')).toHaveCount(0)
 })

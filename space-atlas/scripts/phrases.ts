@@ -6,7 +6,6 @@
 import { FACTS, GAME_LINES, PLANETS, PUZZLE_LINES, QUIZ, STICKERS, SYSTEM_LESSON } from '../src/data/planetsData'
 import { OCEAN_WORDS, ROCKET_COLORS, ROCKET_LINES, ROCKET_PILOTS, SPLASH_LINES, STATION_LINES, STORY, WISH_LINES } from '../src/data/storyData'
 import { catchLine, COSMO_EYES, COSMO_HATS, COUNT_WORDS, CREATURES, DIVE_LINES, DOLPHIN_LEVEL_LINES, FLY_LINES, WORKSHOP_LINES, ZONES } from '../src/data/moreData'
-import { heroTexts } from '../src/data/heroData'
 import { worldTexts } from '../src/data/worldsData'
 import { ME_LINES, ME_WORDS } from '../src/data/meData'
 import { skyTexts } from '../src/data/skyData'
@@ -43,7 +42,6 @@ COUNT_WORDS.forEach((w) => texts.add(w))
 OCEAN_WORDS.forEach((w) => texts.add(catchLine(w.en).en))
 texts.add('TREASURE!')
 
-heroTexts().forEach((t) => texts.add(t))
 worldTexts().en.forEach((t) => texts.add(t))
 Object.values(ME_LINES).forEach((l) => texts.add(l.en))
 ME_WORDS.forEach((w) => texts.add(w + '!'))

@@ -226,7 +226,7 @@ function ParentPanel({
           />
           <Toggle
             label="🐬 Trò thêm ngoài vũ trụ"
-            sub="Đại dương của Splash, siêu anh hùng Captain Star"
+            sub="Đại dương của Splash: cá heo và lặn biển sâu"
             value={settings.extras}
             onChange={(v) => onChange({ ...settings, extras: v })}
           />
@@ -387,11 +387,12 @@ export function ParentAccess({ settings, hasViVoice, stars, onSettingsChange }: 
 function UsageReport({ extras }: { extras: boolean }) {
   const u = usage.use()
   const rows = Object.entries(u.items)
-    .filter(([k]) => !isMenu(k))
+    // only parts the app still has (counts of removed parts stay saved but are not shown)
+    .filter(([k]) => !isMenu(k) && k in PLACE_NAMES)
     .sort((a, b) => b[1].seconds - a[1].seconds || b[1].opens - a[1].opens)
   const max = Math.max(60, ...rows.map(([, v]) => v.seconds))
   const days = u.since ? Math.max(1, Math.round((Date.parse(today()) - Date.parse(u.since)) / 86400000) + 1) : 0
-  const HIDDEN = ['play:dolphin', 'play:sea', 'me:hero']
+  const HIDDEN = ['play:dolphin', 'play:sea']
   const never = Object.keys(PLACE_NAMES).filter((k) => !isMenu(k) && !u.items[k] && !k.startsWith('space:bedtime'))
   const mins = (s: number) => (s < 60 ? `${s} giây` : `${Math.round(s / 60)} phút`)
   return (

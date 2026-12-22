@@ -1,7 +1,7 @@
-/** Overview "explore" screens: my age on other planets, space passport, build my planet. */
+/** Overview "explore" screens: space passport, build my planet. */
 import { useEffect, useState } from 'react'
-import { MY_PLANET_SURFACES, OVERVIEW_LINES, WORLD_LINES, YEAR_DAYS, type PlanetWorldId as WorldId } from '../data/worldsData'
-import { PLANET_MAP, PLANET_ORDER } from '../data/planetsData'
+import { MY_PLANET_SURFACES, OVERVIEW_LINES, WORLD_LINES } from '../data/worldsData'
+import { PLANET_MAP } from '../data/planetsData'
 import { PlanetBall2D } from '../games/PlanetBall2D'
 import { Screen, TopBar, type Say } from '../games/ui'
 import { playPop, playSparkle } from '../utils/soundEffects'
@@ -9,69 +9,6 @@ import { speak, stopSpeaking } from '../utils/speech'
 import { useLayout } from '../utils/useLayout'
 import { myPlanet, passport, type MyPlanet } from './stores'
 import { JOURNEY_LINES, journey, journeySummary, type PlanetProgress } from '../data/journey'
-
-const WORLD_IDS = PLANET_ORDER as WorldId[]
-
-// ================================================================ my age on other planets
-export function AgePanel({ stars, onBack, onSay }: { stars: number; onBack: () => void; onSay: Say }) {
-  const c = useLayout().compact
-  const [age, setAge] = useState(5)
-  useEffect(() => {
-    const t = setTimeout(() => void onSay(OVERVIEW_LINES.age.en, OVERVIEW_LINES.age.vi), 400)
-    return () => {
-      clearTimeout(t)
-      stopSpeaking()
-    }
-  }, [onSay])
-  const on = (id: WorldId) => (age * 365.25) / YEAR_DAYS[id]
-  const fmt = (n: number) => (n >= 10 ? Math.round(n).toString() : n >= 1 ? n.toFixed(1).replace('.0', '') : n.toFixed(2))
-  return (
-    <Screen>
-      <TopBar onBack={onBack} stars={stars} middle={<div className={`font-black ${c ? 'text-lg' : 'text-4xl'}`}>My age in space 🎂</div>} />
-      <div className={`flex flex-1 flex-col items-center overflow-y-auto px-3 pb-3 ${c ? 'gap-2' : 'gap-5'}`}>
-        <div className="flex items-center gap-2">
-          <span className={`font-black ${c ? 'text-sm' : 'text-xl'}`}>Con mấy tuổi?</span>
-          {[3, 4, 5, 6, 7, 8].map((a) => (
-            <button
-              key={a}
-              data-testid={`age-${a}`}
-              onClick={() => {
-                playPop()
-                setAge(a)
-              }}
-              className={`rounded-full font-black shadow active:scale-90 ${age === a ? 'bg-amber-400 text-slate-900' : 'bg-white/15'} ${c ? 'h-11 w-11 text-lg' : 'h-14 w-14 text-2xl'}`}
-            >
-              {a}
-            </button>
-          ))}
-        </div>
-        <div className={`grid w-full max-w-4xl ${c ? 'grid-cols-2 gap-2' : 'grid-cols-4 gap-4'}`}>
-          {WORLD_IDS.map((id) => (
-            <button
-              key={id}
-              data-testid={`age-on-${id}`}
-              onClick={() => {
-                playPop()
-                void speak(PLANET_MAP[id].englishName + '!')
-              }}
-              className={`flex items-center rounded-3xl bg-slate-900/80 text-left shadow-xl active:scale-95 ${c ? 'gap-2 p-2' : 'gap-3 p-3'} ${id === 'earth' ? 'ring-4 ring-sky-400' : ''}`}
-            >
-              <PlanetBall2D id={id} size={c ? 44 : 70} />
-              <span>
-                <b className={`block font-black ${c ? 'text-sm' : 'text-xl'}`}>{PLANET_MAP[id].englishName}</b>
-                <span className={`block font-black text-amber-300 ${c ? 'text-xl' : 'text-4xl'}`}>{fmt(on(id))}</span>
-                <small className={`font-semibold text-sky-200 ${c ? 'text-caption' : 'text-sm'}`}>tuổi {on(id) < 1 ? '(chưa tròn 1!)' : ''}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className={`max-w-2xl text-center font-semibold text-sky-100 ${c ? 'text-xs' : 'text-lg'}`}>
-          Một "tuổi" là một vòng quanh Mặt Trời. Sao Thủy chạy rất nhanh nên con nhiều tuổi hơn, Sao Hải Vương chạy rất chậm nên con còn chưa được 1 tuổi!
-        </div>
-      </div>
-    </Screen>
-  )
-}
 
 // ================================================================ passport
 /** One planet's page: three steps (visit, words, land); all three = the gold stamp. */

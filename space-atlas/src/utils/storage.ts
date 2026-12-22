@@ -16,8 +16,6 @@ export const KEYS = {
   rocket: 'space-atlas-rocket',
   station: 'space-atlas-station',
   cosmo: 'space-atlas-cosmo',
-  hero: 'space-atlas-hero',
-  heroStyle: 'space-atlas-herostyle',
   me: 'space-atlas-me',
   sky: 'space-atlas-sky',
   seaDex: 'space-atlas-seadex',
@@ -32,7 +30,7 @@ export type StorageKey = (typeof KEYS)[keyof typeof KEYS]
 
 const VERSION_KEY = 'space-atlas-version'
 /** Bump together with a new step in MIGRATIONS. */
-export const STORAGE_VERSION = 1
+export const STORAGE_VERSION = 2
 
 /**
  * MIGRATIONS[n] upgrades saved data from version n to n + 1.
@@ -42,6 +40,17 @@ const MIGRATIONS: Array<() => void> = [
   () => {
     /* 0 → 1: the data is already in the version-1 shape */
   },
+  () => {
+    // 1 → 2: the Vietnamese meaning is now said after the English by default (parents can turn it
+    // off again); Captain Star's corner was removed, so its saved progress and suit are dropped.
+    const raw = rawGet('space-atlas-settings')
+    if (raw) {
+      const s = JSON.parse(raw)
+      if (s && typeof s === 'object') rawSet('space-atlas-settings', JSON.stringify({ ...s, vietnameseVoice: true }))
+    }
+    rawRemove('space-atlas-hero')
+    rawRemove('space-atlas-herostyle')
+  },
 ]
 
 function rawGet(key: string): string | null {
@@ -49,6 +58,13 @@ function rawGet(key: string): string | null {
     return localStorage.getItem(key)
   } catch {
     return null // private mode or storage switched off
+  }
+}
+function rawRemove(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    /* storage switched off */
   }
 }
 function rawSet(key: string, value: string) {

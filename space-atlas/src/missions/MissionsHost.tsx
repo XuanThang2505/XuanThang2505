@@ -1,9 +1,10 @@
 /**
  * MISSIONS (from the 🚀 button on the Solar System screen), loaded on demand as one chunk:
- * a picker with four big cards, then Blast off / Fly my ship / Galaxy ride / Inside the Earth.
+ * a picker with five big cards, then Blast off / Fly my ship / Land on the Moon / Galaxy ride /
+ * Inside the Earth.
  */
 import { useEffect, useState } from 'react'
-import { MISSION_CARDS, MISSION_LINES, type MissionId } from '../data/missionsData'
+import { MISSION_CARDS, MISSION_LINES, type MissionId, type TripId } from '../data/missionsData'
 import { CardGrid, type CardItem } from '../games/CardGrid'
 import { Screen, TopBar, type Say } from '../games/ui'
 import { setSubPlace } from '../parents/usage'
@@ -12,19 +13,20 @@ import { useLayout } from '../utils/useLayout'
 import { Galaxy } from './Galaxy'
 import { InsideEarth } from './InsideEarth'
 import { Launch } from './Launch'
+import { MoonLanding } from './MoonLanding'
 import { Pilot } from './Pilot'
 
 export type MissionScreen = 'pick' | MissionId
-type LandId = 'moon' | 'venus' | 'mars' | 'jupiter' | 'saturn' | 'neptune'
 
 const CLS: Record<MissionId, string> = {
   launch: 'from-rose-500 via-orange-500 to-amber-600',
   pilot: 'from-cyan-400 via-sky-600 to-indigo-900',
+  moon: 'from-slate-300 via-indigo-600 to-slate-950',
   galaxy: 'from-indigo-400 via-violet-700 to-slate-950',
   inside: 'from-amber-400 via-orange-600 to-emerald-800',
 }
 
-export default function MissionsHost({ stars, onClose, onStar, onSay, onLand }: { stars: number; onClose: () => void; onStar: () => void; onSay: Say; onLand: (id: LandId) => void }) {
+export default function MissionsHost({ stars, onClose, onStar, onSay, onLand }: { stars: number; onClose: () => void; onStar: () => void; onSay: Say; onLand: (id: TripId) => void }) {
   const [screen, setScreen] = useState<MissionScreen>('pick')
   useEffect(() => setSubPlace(screen === 'pick' ? '' : screen), [screen])
   useEffect(() => () => setSubPlace(''), [])
@@ -35,6 +37,7 @@ export default function MissionsHost({ stars, onClose, onStar, onSay, onLand }: 
   const p = { stars, onBack: back, onStar, onSay }
   if (screen === 'launch') return <Launch {...p} onPilot={() => setScreen('pilot')} />
   if (screen === 'pilot') return <Pilot {...p} onLand={onLand} />
+  if (screen === 'moon') return <MoonLanding {...p} onWalk={() => onLand('moon')} />
   if (screen === 'galaxy') return <Galaxy {...p} />
   if (screen === 'inside') return <InsideEarth {...p} />
   return <Picker stars={stars} onClose={onClose} onPick={setScreen} onSay={onSay} />

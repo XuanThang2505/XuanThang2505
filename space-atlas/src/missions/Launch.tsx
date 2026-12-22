@@ -38,21 +38,30 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
   const boost = useRef(false)
   const said = useRef(new Set<string>())
   const alive = useRef(true)
-  // milestone lines wait for each other: at BOOST speed two milestones come within a second
+  // milestone lines wait for each other: at BOOST speed two milestones come within a second.
+  // A line whose moment has passed (a newer one is already waiting) is skipped, so the voice
+  // never talks about the airplane once the rocket is in space; the key lines are always said.
   const queue = useRef<Promise<unknown>>(Promise.resolve())
-  const sayInTurn = (l: { en: string; vi: string }) => {
-    queue.current = queue.current.then(() => (alive.current ? onSay(l.en, l.vi) : undefined))
+  const waiting = useRef(0)
+  const sayInTurn = (l: { en: string; vi: string }, always = false) => {
+    waiting.current++
+    queue.current = queue.current.then(() => {
+      waiting.current--
+      if (!alive.current || (!always && waiting.current > 0)) return
+      return onSay(l.en, l.vi)
+    })
   }
   const design = useRef(loadRocket()).current
   const sky = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
 
+  const introTimer = useRef(0)
   useEffect(() => {
     alive.current = true
-    const t = setTimeout(() => void onSay(MISSION_LINES.pad.en, MISSION_LINES.pad.vi), 400)
+    introTimer.current = window.setTimeout(() => void onSay(MISSION_LINES.pad.en, MISSION_LINES.pad.vi), 400)
     return () => {
       alive.current = false
-      clearTimeout(t)
+      window.clearTimeout(introTimer.current)
       stopSpeaking()
     }
   }, [onSay])
@@ -60,6 +69,7 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
   const launch = async () => {
     if (phase !== 'pad') return
     playPop()
+    window.clearTimeout(introTimer.current) // a quick tap: the welcome line must not cut the countdown
     setPhase('count')
     for (let i = 0; i < COUNTDOWN.length && alive.current; i++) {
       setCount(10 - i)
@@ -101,7 +111,7 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
         if (h >= s.km && !said.current.has(s.line)) {
           said.current.add(s.line)
           if (s.line === 'stage') playRumble()
-          sayInTurn(MISSION_LINES[s.line])
+          sayInTurn(MISSION_LINES[s.line], s.line === 'space')
         }
       }
       if (h >= TOP_KM) {
@@ -120,7 +130,7 @@ export function Launch({ stars, onBack, onStar, onSay, onPilot }: { stars: numbe
     onStar()
     onStar()
     onStar()
-    sayInTurn(MISSION_LINES.vietnam)
+    sayInTurn(MISSION_LINES.vietnam, true)
   }, [phase, onStar])
 
   const rocketSize = c ? 120 : 200

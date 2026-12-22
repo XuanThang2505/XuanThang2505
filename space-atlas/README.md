@@ -50,9 +50,9 @@ Trên iPad: mở bằng Safari → nút Chia sẻ → **Thêm vào MH chính**. 
 | Vuốt 1 ngón / chụm 2 ngón | Xoay / phóng to (đã khoá kéo lệch, không thể làm mất hành tinh) |
 | **FUN FACTS 🔍** (dưới thẻ tên) | 4 câu fact của thiên thể đang xem; chạm từng câu để nghe, hoặc **READ ALL** |
 | **🎮 PLAY** (màn Solar System, dưới bảng tên) | 4 trò ngay trên Hệ Mặt Trời: **Find it!** (nghe tên, chạm đúng hành tinh trong cảnh 3D), **Build the Solar System** (kéo hành tinh về quỹ đạo, 3 cấp: 3, 5, 8 hành tinh), **Fast and slow** (thanh trượt 🐢→🐇 làm các hành tinh quay nhanh), **Day and night** (xoay Trái Đất, ngôi nhà chuyển ngày, đêm). Nút 🪐 góc trái để về |
-| **➕ MORE** (cạnh 🎮 PLAY) | Mở các nút phụ: TIME, VS, MY AGE, MY PLANET, BEDTIME, PASSPORT |
+| **➕ MORE** (cạnh 🎮 PLAY) | Mở các nút phụ: VS, MY PLANET, BEDTIME, PASSPORT |
 | **PLAY 🎮** (thanh dưới) | Menu 5 trò chơi + sổ hình dán, có đếm sao ⭐ (lưu trên máy) |
-| Giữ 🔒 2 giây | Cài đặt phụ huynh: tốc độ đọc, tự xoay, nhạc nền, đọc thêm tiếng Việt |
+| Giữ 🔒 2 giây | Cài đặt phụ huynh: tốc độ đọc, tự xoay, nhạc nền, đọc thêm tiếng Việt (bật sẵn) |
 
 ## Từ vựng và hiệu ứng
 
@@ -93,16 +93,42 @@ App tự co giãn theo mọi màn hình, nằm ngang hay dọc, không cần cà
 
 Mã nguồn: `src/utils/useLayout.ts` (nhận diện kiểu màn hình), `src/index.css` (cỡ gốc), `IPadHUD.tsx`, `src/games/*`.
 
+## 🔊 Giọng rõ hơn, app gọn hơn, thêm đáp xuống Mặt Trăng (bản 11)
+
+**Giọng đọc:**
+- Toàn bộ câu tiếng Anh (578 câu) được thu lại bằng bản đầy đủ của giọng Kokoro af_heart. Trước đây app dùng bản nén int8, tiếng hơi rè.
+- Nhịp đọc nhanh hơn trước khoảng 7%, gần với tốc độ nói tự nhiên. Từ đơn vẫn đọc chậm hơn câu một chút để bé nghe rõ từng âm.
+- Mọi câu được chỉnh về cùng một độ to (−14 LUFS, đỉnh dưới 0 dB nên loa không bị rè). Trước đây độ to dao động từ −16 đến −21 LUFS, câu dài thường nhỏ hơn câu ngắn. Giờ tiếng Anh to hơn 3–6 dB và đều nhau.
+- **Tiếng Việt bật sẵn**, luôn đọc sau tiếng Anh (cách 0,25 giây), nhỏ hơn tiếng Anh (70%) và nhanh hơn giọng mặc định của iPad một chút. Bản cập nhật tự bật tiếng Việt trên máy đang dùng, các cài đặt khác giữ nguyên. Bố mẹ vẫn tắt được trong Góc phụ huynh (mục "Đọc thêm tiếng Việt").
+- Nếu iPad có bản giọng "Nâng cao" (Enhanced/Premium), app dùng bản đó. Tải ở Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói. Máy không có giọng Việt thì app chỉ đọc tiếng Anh, không bao giờ đọc tiếng Việt bằng giọng Anh.
+- Nhạc nền tự nhỏ xuống khi app đang nói và lên lại khi nói xong.
+
+**Gọn hơn** (bỏ phần trùng nhau, phần đã ẩn sẵn hoặc chưa hợp tuổi):
+- Bỏ **Captain Star** (nhiệm vụ siêu anh hùng, ném khiên, may bộ đồ, "What would a hero do?"). Phần này đã ẩn sau công tắc "Trò thêm", không liên quan vũ trụ và trùng tên với 🚀 MISSIONS. Bộ đồ siêu anh hùng trong Me in space vẫn còn (xanh dương, áo choàng đỏ). Bản tin thời tiết vũ trụ khi đáp xuống hành tinh nay do Cosmo đọc.
+- Bỏ **MY AGE** (tuổi của bé trên các hành tinh): "21 tuổi Sao Thủy" còn quá trừu tượng với bé 4–5 tuổi.
+- Bỏ nút **TIME** (×1/×5/×25): trò **Fast and slow** trong 🎮 PLAY làm đúng việc này bằng thanh trượt. Bộ đếm "🌍 N years" chuyển vào trò đó.
+- **Planet games** còn 3 trò: Which planet?, Jigsaw, Memory. "Build the Solar System" vẫn có trong 🎮 PLAY của màn Hệ Mặt Trời (trước đây có ở cả hai nơi). "Line up!" bị bỏ vì trùng mục tiêu với trò xếp Hệ Mặt Trời.
+- 68 file giọng không còn dùng được xoá. Mọi phần đã bỏ vẫn nằm trong lịch sử git, lấy lại được khi cần.
+
+**🚀 MISSIONS:**
+- **🌙 Land on the Moon** (mới): tên lửa của bé hạ xuống bãi đáp trên Mặt Trăng. Trọng lực thật của Mặt Trăng (1,62 m/s²) kéo tên lửa xuống, bé giữ **THRUST** để động cơ hãm lại. Bảng tốc độ đổi màu: 🐢 xanh là chậm và an toàn, 🐇 cam là nhanh, 🔥 đỏ là quá nhanh.
+  - Chạm đất dưới 3 m/s là đáp êm: +3 ⭐, phi hành gia mang mặt bé bước ra, bé bấm **PLANT THE FLAG** để cắm cờ Việt Nam, rồi **WALK ON THE MOON** để đi bộ và nhảy với trọng lực thấp.
+  - Không có rơi vỡ. Xuống nhanh quá thì tên lửa nảy lên ("Bump!") và bé thử lại. Sau 2 lần nảy, động cơ tự hãm giúp, nên lần thứ 3 luôn đáp êm.
+- **Fly my ship** đủ 8 điểm đến, xếp từ gần đến xa. Mới có **Sao Thủy** (77 triệu km, tàu Mariner 10 bay 5 tháng) và **Sao Thiên Vương** (2,6 tỉ km, tàu Voyager 2 bay 8 năm rưỡi).
+- Lời dẫn khi phóng tên lửa không còn bị tụt lại phía sau: khi bé giữ BOOST, câu nào đã qua thời điểm của nó (ví dụ máy bay khi tên lửa đã vào vũ trụ) thì được bỏ qua. Hai câu chính, "vũ trụ bắt đầu ở 100 km" và "kia là Việt Nam", luôn được đọc.
+
+**Vercel "lio-journey":** repo có thêm `vercel.json` ở thư mục gốc để tắt việc Vercel tự deploy repo này. PR không còn dấu ✗ đỏ của Vercel nữa.
+
 ## 🚀 MISSIONS: phóng tên lửa, lái tàu, bay trong Ngân Hà, bên trong Trái Đất (bản 10)
 
-Nút **🚀 MISSIONS** nằm cạnh 🎮 PLAY trên màn Hệ Mặt Trời 3D. Bấm vào sẽ mở 4 nhiệm vụ, mỗi nhiệm vụ là một màn riêng. Trong lúc chơi, cảnh 3D lớn được ẩn và dừng vẽ để đỡ tốn pin.
+Nút **🚀 MISSIONS** nằm cạnh 🎮 PLAY trên màn Hệ Mặt Trời 3D. Bấm vào sẽ mở các nhiệm vụ (bản 11 có 5, thêm 🌙 Land on the Moon), mỗi nhiệm vụ là một màn riêng. Trong lúc chơi, cảnh 3D lớn được ẩn và dừng vẽ để đỡ tốn pin.
 
 - **🛫 Blast off**: tên lửa **do bé tự làm trong Rocket lab**, kèm ảnh của bé ở cửa sổ, đứng trên bệ phóng có cờ Việt Nam.
   - Bé bấm nút đỏ LAUNCH, app đếm ngược "Ten… One… Blast off!".
   - Giữ **BOOST** thì bay nhanh hơn. Thả tay ra tên lửa vẫn bay tiếp, nên bé luôn tới được vũ trụ.
   - Trên đường: chim, mây, máy bay (11 km), tầng đẩy tách ra (65 km), bầu trời chuyển đen khi tới **100 km**, nơi vũ trụ bắt đầu.
   - Sau đó Trái Đất cong dần hiện ra. Cuối cùng tên lửa vào quỹ đạo 400 km cạnh trạm vũ trụ, có ghim **Việt Nam** bên dưới. Thước độ cao bên phải ghi từng mốc.
-- **🚀 Fly my ship**: buồng lái tàu vũ trụ, bé chọn đích: Mặt Trăng, Sao Kim, Sao Hỏa, Sao Mộc, Sao Thổ hoặc Sao Hải Vương.
+- **🚀 Fly my ship**: buồng lái tàu vũ trụ, bé chọn đích: Mặt Trăng, Sao Kim, Sao Hỏa, Sao Thủy, Sao Mộc, Sao Thổ, Sao Thiên Vương hoặc Sao Hải Vương.
   - Giữ **GO** để bay. Thả ra tàu vẫn trôi chậm, nên bé luôn tới nơi.
   - **WARP** là siêu tốc: sao kéo thành vệt sáng, góc nhìn mở rộng.
   - Thanh tiến trình ghi **khoảng cách thật còn lại** (ví dụ "Còn 51 triệu km"). Đi Sao Mộc trở ra sẽ bay qua vành đai tiểu hành tinh.
@@ -137,10 +163,10 @@ Bé mở app sẽ vào **trang nhà** với 4 cửa lớn, không còn rơi th�
 
 | Cửa | Bên trong |
 |---|---|
-| 🚀 **SPACE** (cửa to nhất) | Hệ Mặt Trời 3D. Thanh khám phá chỉ còn: TIME, **VS**, MY AGE, MY PLANET, BEDTIME, PASSPORT. Khi xem một hành tinh: LAND, (MOON), **WHY?**, **VS**, MY ROOM, PASSPORT. Nút 🏠 HOME ở thanh hành tinh. |
+| 🚀 **SPACE** (cửa to nhất) | Hệ Mặt Trời 3D. Thanh khám phá chỉ còn: **VS**, MY PLANET, BEDTIME, PASSPORT (bản 11 bỏ TIME và MY AGE). Khi xem một hành tinh: LAND, (MOON), **WHY?**, **VS**, MY ROOM, PASSPORT. Nút 🏠 HOME ở thanh hành tinh. |
 | ✨ **STARS** | Star pictures, Sky view (đã gộp "Tonight's sky"), Sun family, Shooting stars, Star stories. |
-| 🎮 **PLAY** | 4 thẻ: Cosmo's mission, Rocket lab, **Splash's ocean** (cá heo + lặn biển), **Planet games** (5 trò: kéo về nhà, đoán, xếp hàng, ghép ảnh, lật thẻ). |
-| 🧑‍🚀 **ME** | Me in space, Captain Star, hình dán, trạm vũ trụ, Robot shop. |
+| 🎮 **PLAY** | 4 thẻ: Cosmo's mission, Rocket lab, **Splash's ocean** (cá heo + lặn biển), **Planet games** (bản 11 còn 3 trò: đoán, ghép ảnh, lật thẻ). |
+| 🧑‍🚀 **ME** | Me in space, hình dán, trạm vũ trụ, Robot shop (Captain Star bỏ ở bản 11). |
 
 Mỗi màn hình tối đa 6 lựa chọn. Mọi menu dùng chung một kiểu thẻ (`games/CardGrid.tsx`). BACK luôn lùi một bước: trò chơi → nhóm → cửa → trang nhà.
 
@@ -199,8 +225,8 @@ Nguồn dữ liệu sao: vị trí chòm sao theo Yale Bright Star Catalogue (ph
 Dưới thẻ tên trên màn hình chính có hàng nút **khám phá**:
 
 **Ở toàn cảnh Hệ Mặt Trời**
-- **⏩ TIME** – cỗ máy thời gian ×1 / ×5 / ×25, kèm bộ đếm "🌍 N years" (1 năm = Trái Đất đi đủ 1 vòng).
-- **🎂 MY AGE** – tuổi của bé trên từng hành tinh (theo độ dài năm thật: 5 tuổi = 21 tuổi Sao Thủy, 0,03 tuổi Sao Hải Vương).
+- **⏩ TIME** (bỏ ở bản 11, xem Fast and slow) – cỗ máy thời gian ×1 / ×5 / ×25, kèm bộ đếm "🌍 N years" (1 năm = Trái Đất đi đủ 1 vòng).
+- **🎂 MY AGE** (bỏ ở bản 11) – tuổi của bé trên từng hành tinh (theo độ dài năm thật: 5 tuổi = 21 tuổi Sao Thủy, 0,03 tuổi Sao Hải Vương).
 - **🛠️ MY PLANET** – tự tạo hành tinh (biển, núi lửa, băng, kẹo, rừng; to/nhỏ; vành đai; 0–3 mặt trăng; đặt tên) rồi "PUT IT IN SPACE" → hành tinh bay trên quỹ đạo thật giữa Sao Thiên Vương và Sao Hải Vương.
 - **🔭 TONIGHT** – bầu trời tối nay ở Hà Nội / Đà Nẵng / TP.HCM (20:00 hoặc 05:00): hành tinh nào đang ở trên trời, nhìn hướng nào, cao hay thấp. Tính bằng thư viện thiên văn `astronomy-engine` chạy offline.
 - **🌙 BEDTIME** – chuyến tham quan êm dịu qua Mặt Trời và 8 hành tinh với lời kể chậm, màn hình tối bớt; xong thì app tự ngủ.
@@ -208,12 +234,12 @@ Dưới thẻ tên trên màn hình chính có hàng nút **khám phá**:
 - Trên toàn cảnh còn có **mặt trăng thật** (Mặt Trăng, Phobos & Deimos, 4 mặt trăng lớn của Sao Mộc, Titan) và **sao chổi** bay theo quỹ đạo elip (định luật Kepler: gần Mặt Trời bay nhanh), đuôi luôn hướng ra xa Mặt Trời và dài ra khi lại gần.
 
 **Ở một hành tinh**
-- **🚀 LAND!** – đáp xuống bề mặt: bầu trời đúng màu, Mặt Trời to/nhỏ theo khoảng cách, thời tiết (bụi, mưa, tuyết băng, mưa kim cương…), đồ vật để chạm (miệng hố, núi lửa, xe tự hành, hoàng hôn xanh…), nhiệt kế, độ dài 1 ngày và 1 năm, **🦘 thử nhảy theo trọng lực thật**. Hành tinh khí khổng lồ không có mặt đất → Cosmo đứng trên trạm bay. Có **📺 bản tin thời tiết vũ trụ** của Captain Star và **📮 bưu thiếp** (lưu ảnh hoặc chia sẻ).
+- **🚀 LAND!** – đáp xuống bề mặt: bầu trời đúng màu, Mặt Trời to/nhỏ theo khoảng cách, thời tiết (bụi, mưa, tuyết băng, mưa kim cương…), đồ vật để chạm (miệng hố, núi lửa, xe tự hành, hoàng hôn xanh…), nhiệt kế, độ dài 1 ngày và 1 năm, **🦘 thử nhảy theo trọng lực thật**. Hành tinh khí khổng lồ không có mặt đất → Cosmo đứng trên trạm bay. Có **📺 bản tin thời tiết vũ trụ** của Cosmo và **📮 bưu thiếp** (lưu ảnh hoặc chia sẻ).
 - **🥽 MY ROOM** (chỉ hiện trên iPhone/iPad) – mở hành tinh bằng AR Quick Look để đặt nó giữa phòng.
 
 Kỹ thuật: cảnh bề mặt vẽ bằng SVG/CSS và cảnh 3D tạm dừng khi đang ở bề mặt hay màn khám phá; phần 3D mới chỉ là vài khối cầu ít đa giác + 1 đám hạt; mọi màn mới tải theo nhu cầu (gói riêng).
 
-## 🛡️ Captain Star & the Space Guardians (bản 4)
+## 🛡️ Captain Star & the Space Guardians (bản 4, đã bỏ ở bản 11)
 
 Siêu anh hùng vũ trụ **riêng của app** (mang tinh thần dũng cảm, bảo vệ mọi người, có khiên – nhưng thiết kế riêng, không dùng nhân vật có bản quyền như Captain America vì app đăng công khai). Anh hùng ở đây chỉ **bảo vệ và giúp đỡ**, không đánh nhau. Câu cửa miệng: *"Heroes help! Heroes are kind!"*
 
@@ -303,9 +329,8 @@ sai 2 lần thì đáp án đúng tự sáng lên để bé không bị kẹt.
 
 | Trò | Tuổi | Cách chơi | Sao |
 |---|---|---|---|
-| **Put planets home** 🧩 | 3+ | Kéo 8 hành tinh vào đúng "nhà" trên quỹ đạo | 3 khi xong |
+| **Put planets home** 🧩 | 3+ | Kéo 8 hành tinh vào đúng "nhà" trên quỹ đạo (từ bản 11 chỉ còn trong 🎮 PLAY của màn Hệ Mặt Trời) | 3 khi xong |
 | **Which planet?** 🎯 | 4+ | Nghe câu hỏi ("Which planet is red?"), chạm 1 trong 3 hành tinh. 13 câu, mỗi lượt 5 câu | 1 mỗi câu đúng ngay lần đầu |
-| **Line up!** 🔢 | 4+ | Chạm 8 hành tinh theo thứ tự từ Mặt Trời ra xa | 2 khi xong |
 | **Planet jigsaw** 🖼️ | 4+ | Ghép ảnh hành tinh: 2 → 4 → 6 mảnh (có hình mờ gợi ý trên bảng). Xong thì nghe tên + 1 câu fact | 1 / 2 / 3 theo cấp |
 | **Memory pairs** 🃏 | 5+ | Lật thẻ tìm cặp hành tinh giống nhau (4 cặp → 6 cặp). Mỗi lần lật đều nghe tên | 2 / 3 theo cấp |
 
@@ -337,7 +362,7 @@ src/
   components/Starfield.tsx    Sao lấp lánh + dải Ngân Hà + tinh vân
   components/SolarSystem.tsx  Hệ Mặt Trời: quỹ đạo, vành đai tiểu hành tinh, 8 hành tinh quay quanh
   components/IPadHUD.tsx      Giao diện: thẻ từ, dock hành tinh, khoá phụ huynh
-  games/GamesHub.tsx          Menu PLAY + trò "Which planet?" và "Line up!", đếm sao, chúc mừng hình dán mới
+  games/GamesHub.tsx          Menu PLAY + trò "Which planet?", đếm sao, chúc mừng hình dán mới
   games/PlanetJigsaw.tsx      Trò ghép ảnh hành tinh 2 → 4 → 6 mảnh
   games/MemoryPairs.tsx       Trò lật thẻ tìm cặp
   games/StickerBook.tsx       Sổ hình dán + màn "New sticker!"
@@ -369,7 +394,7 @@ chạm nhãn để bay vào hành tinh), đổi hành tinh liên tục, 27 thẻ
 khoá phụ huynh, lưu cài đặt, mọi câu tiếng Anh phát bằng giọng thu sẵn, không có lỗi JavaScript.
 Test trò chơi (iPad 1024×768, 1180×820, 1366×1024): nhấc lên đọc tên, thả nhầm "Try again!" và bay về khay,
 thả ra chỗ trống tự về khay, cả 8 hành tinh tự hút vào nhà, "You did it!", nút AGAIN / SEE IN 3D. Chạy offline: ngắt mạng, tải lại vẫn đủ ảnh và giọng.
-Test các trò mới: Which planet? (đúng/sai, cộng sao), Line up!, Planet jigsaw cấp 1–3 (thả sai ô "Try again!",
+Test các trò mới: Which planet? (đúng/sai, cộng sao), Planet jigsaw cấp 1–3 (thả sai ô "Try again!",
 xong đọc tên + fact), Memory pairs cấp 1–2 (lật sai tự úp lại), hình dán mở khi đủ 3 ⭐ và chỉ chúc mừng sau khi
 đọc xong câu fact, chạm hình dán đọc tên, sao được lưu sau khi tải lại trang.
 

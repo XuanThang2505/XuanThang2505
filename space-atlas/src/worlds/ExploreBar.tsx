@@ -1,25 +1,20 @@
 /**
  * Row of explore buttons under the word card.
  *  Solar System: 🚀 MISSIONS, 🎮 PLAY (the four Solar System games) and MORE, which opens the extras:
- *                time machine (+ year counter), VS, my age, my planet, bedtime, passport
+ *                VS, my planet, bedtime, passport (speeding up time is the "Fast and slow" game)
  *  A planet:     LAND!, see it in my room (AR, iPhone/iPad only), passport
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ViewId } from '../data/planetsData'
 import type { Layout } from '../utils/useLayout'
 import { playPop } from '../utils/soundEffects'
 import { arSupported } from './arSupport'
-import { sim } from './stores'
 import type { ExploreKind } from './ExploreHost'
-
-const TIME_LABEL: Record<number, string> = { 1: '×1', 5: '×5', 25: '×25' }
 
 export function ExploreBar({
   view,
   flying,
-  timeScale,
   L,
-  onTime,
   onOpen,
   onLand,
   onBedtime,
@@ -32,9 +27,7 @@ export function ExploreBar({
 }: {
   view: ViewId
   flying: boolean
-  timeScale: number
   L: Layout
-  onTime: () => void
   onOpen: (k: ExploreKind) => void
   onLand: () => void
   onBedtime: () => void
@@ -48,15 +41,9 @@ export function ExploreBar({
   onMissions: () => void
 }) {
   const c = L.compact
-  const [years, setYears] = useState(0)
-  // the Solar System screen shows one big 🎮 button; the six small extras wait behind MORE
+  // the Solar System screen shows the two big buttons; the four small extras wait behind MORE
   const [more, setMore] = useState(false)
   const system = view === 'system'
-  useEffect(() => {
-    if (!system) return
-    const t = window.setInterval(() => setYears(Math.floor(sim.earthYears)), 500)
-    return () => window.clearInterval(t)
-  }, [system])
   if (flying) return null
   const btn = (testid: string, icon: string, label: string, on: () => void, hot = false) => (
     <button
@@ -114,9 +101,9 @@ export function ExploreBar({
   const items = system
     ? [
         // MORE open: the two big buttons step aside, so every small extra fits on the screen
-        ...(more || timeScale > 1 ? [] : [missions, games]),
+        ...(more ? [] : [missions, games]),
         btn('ex-more', more ? '✕' : '➕', more ? 'CLOSE' : 'MORE', () => setMore((m) => !m), more),
-        ...(more || timeScale > 1 ? extras() : []),
+        ...(more ? extras() : []),
       ]
     : [
         ...(view !== 'sun' ? [btn('ex-land', '🚀', 'LAND!', onLand, true)] : []),
@@ -128,16 +115,7 @@ export function ExploreBar({
       ]
   function extras() {
     return [
-      btn('ex-time', '⏩', `TIME ${TIME_LABEL[timeScale]}`, onTime, timeScale > 1),
-      ...(timeScale > 1
-        ? [
-            <span key="years" data-testid="year-counter" className={`pointer-events-none shrink-0 rounded-full bg-sky-600/90 font-black ${c ? 'px-2 text-caption' : 'px-3 py-1 text-sm'}`}>
-              🌍 {years} {years === 1 ? 'year' : 'years'}
-            </span>,
-          ]
-        : []),
       btn('ex-vs', '⚔️', 'VS', onVS, true),
-      btn('ex-age', '🎂', 'MY AGE', () => onOpen('age')),
       btn('ex-builder', '🛠️', 'MY PLANET', () => onOpen('builder')),
       btn('ex-bedtime', '🌙', 'BEDTIME', onBedtime),
       btn('ex-passport', '🛂', 'PASSPORT', () => onOpen('passport')),

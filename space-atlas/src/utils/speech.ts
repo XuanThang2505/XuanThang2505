@@ -9,15 +9,24 @@
  *
  * Vietnamese: a line the family recorded on this iPad first, then a clip shipped with the app in
  * /audio/vi (recorded by a person, see README "Giọng tiếng Việt"), then the iPad's own voice.
+ * Vietnamese always comes after the English, a little quieter, so the English stands out.
+ * Background music is turned down while anything is being said.
  */
-import { audioIsHealthy, ensureAudio, getAudioContext, getOutput, getOutputVolume } from './soundEffects'
+import { audioIsHealthy, duckMusic, ensureAudio, getAudioContext, getOutput, getOutputVolume } from './soundEffects'
 import { slugify } from './slug'
 import { getVi } from './viRecordings'
 
 export { slugify }
 export type SpeechRate = 'slow' | 'normal'
 
-const RATE: Record<SpeechRate, number> = { slow: 0.7, normal: 0.85 }
+/** The iPad's own English voice (only when a clip is missing): close to the clips' pace. */
+const RATE: Record<SpeechRate, number> = { slow: 0.8, normal: 0.95 }
+/** The iPad's Vietnamese voice: a touch quicker than its default, so the English is not held up. */
+const VI_RATE = 1.08
+/** Vietnamese is said a little quieter than the English (English is what the child is learning). */
+const VI_LEVEL = 0.7
+/** Pause between the English and its Vietnamese meaning. */
+const VI_GAP_MS = 250
 /** Clip playback speed: recordings are already child-paced; Slow makes them a bit slower. */
 const CLIP_RATE: Record<SpeechRate, number> = { slow: 0.88, normal: 1 }
 
@@ -111,7 +120,7 @@ export async function preloadVoiceClips(texts: string[]) {
  * asleep and iOS would not wake it outside a tap: the caller then speaks with the iPad's voice,
  * so the child always hears the word.
  */
-async function playBuffer(buf: AudioBuffer, rate?: number, onStart?: () => void): Promise<boolean> {
+async function playBuffer(buf: AudioBuffer, rate?: number, onStart?: () => void, level = 1): Promise<boolean> {
   let ctx = getAudioContext()
   if (ctx && ctx.state !== 'running') {
     await ensureAudio()
@@ -126,11 +135,17 @@ async function playBuffer(buf: AudioBuffer, rate?: number, onStart?: () => void)
     src.buffer = buf
     const r = rate ?? CLIP_RATE[currentRate]
     src.playbackRate.value = r
-    src.connect(dest)
+    if (level < 1) {
+      const g = c.createGain()
+      g.gain.value = level
+      src.connect(g).connect(dest)
+    } else src.connect(dest)
     let done = false
+    duckMusic(true)
     const finish = () => {
       if (done) return
       done = true
+      duckMusic(false)
       if (currentSource === src) currentSource = null
       resolve(true)
     }
@@ -187,20 +202,22 @@ function pickVoices() {
   const voices = synth.getVoices()
   if (!voices.length) return
   const norm = (l: string) => l.replace('_', '-').toLowerCase()
+  // the downloadable "Enhanced" / "Premium" versions of a voice sound far more natural: take those first
+  const better = (v: SpeechSynthesisVoice) => /premium|enhanced|neural|natural/i.test(v.name + ' ' + v.voiceURI)
   const byName = (names: string[], lang: string) => {
     for (const n of names) {
-      const v = voices.find((x) => x.name.startsWith(n) && norm(x.lang).startsWith(lang))
+      const found = voices.filter((x) => x.name.startsWith(n) && norm(x.lang).startsWith(lang))
+      const v = found.find(better) ?? found[0]
       if (v) return v
     }
     return null
   }
-  enVoice =
-    byName(PREFERRED_EN, 'en-us') ??
-    voices.find((v) => norm(v.lang) === 'en-us') ??
-    byName(PREFERRED_EN, 'en') ??
-    voices.find((v) => norm(v.lang).startsWith('en')) ??
-    null
-  viVoice = byName(PREFERRED_VI, 'vi') ?? voices.find((v) => norm(v.lang).startsWith('vi')) ?? null
+  const anyOf = (lang: string, exact: boolean) => {
+    const found = voices.filter((x) => (exact ? norm(x.lang) === lang : norm(x.lang).startsWith(lang)))
+    return found.find(better) ?? found[0] ?? null
+  }
+  enVoice = byName(PREFERRED_EN, 'en-us') ?? anyOf('en-us', true) ?? byName(PREFERRED_EN, 'en') ?? anyOf('en', false)
+  viVoice = byName(PREFERRED_VI, 'vi') ?? anyOf('vi', false)
 }
 
 /** iOS fills the voice list late; wait for it (max ~1.5 s) so we never fall back to the system voice. */
@@ -222,13 +239,15 @@ function speakWithSynth(text: string, lang: 'en' | 'vi'): Promise<void> {
     const voice = lang === 'en' ? enVoice : viVoice
     if (voice) u.voice = voice
     u.lang = voice?.lang ?? (lang === 'en' ? 'en-US' : 'vi-VN')
-    u.rate = lang === 'en' ? RATE[currentRate] : 1
+    u.rate = lang === 'en' ? RATE[currentRate] : VI_RATE
     u.pitch = 1
-    u.volume = getOutputVolume()
+    u.volume = getOutputVolume() * (lang === 'vi' ? VI_LEVEL : 1)
     let done = false
+    duckMusic(true)
     const finish = () => {
       if (!done) {
         done = true
+        duckMusic(false)
         resolve()
       }
     }
@@ -281,8 +300,8 @@ export function stopSpeaking() {
 }
 
 /** Play a clip; false if the sound engine could not be woken (the caller uses the iPad's voice). */
-async function playClip(text: string, buf: AudioBuffer, rate?: number) {
-  return playBuffer(buf, rate, () => log(text, 'clip'))
+async function playClip(text: string, buf: AudioBuffer, rate?: number, level = 1) {
+  return playBuffer(buf, rate, () => log(text, 'clip'), level)
 }
 
 /** Speak an English word or short phrase (or Vietnamese with lang 'vi'). */
@@ -302,14 +321,17 @@ export async function speak(text: string, opts: { lang?: 'en' | 'vi'; interrupt?
   } else {
     const fam = await familyClip(text)
     if (myGeneration !== generation) return
-    if (fam && (await playClip(text, fam, 1))) return
+    if (fam && (await playClip(text, fam, 1))) return // the family's own voice: as recorded
     if (myGeneration !== generation) return
     await loadManifest('vi')
     const shipped = await loadClip(slugify(text), 'vi')
     if (myGeneration !== generation) return
-    if (shipped && (await playClip(text, shipped))) return
+    if (shipped && (await playClip(text, shipped, undefined, VI_LEVEL))) return
     if (myGeneration !== generation) return
     await ensureVoices()
+    // no Vietnamese voice on this device: say nothing rather than read Vietnamese with an English
+    // voice (the subtitle is on screen anyway)
+    if (!viVoice) return
   }
   // iOS Safari drops an utterance queued right after cancel(): give it a breath.
   if (synthBusy) await new Promise((r) => setTimeout(r, 90))
@@ -318,13 +340,13 @@ export async function speak(text: string, opts: { lang?: 'en' | 'vi'; interrupt?
   return speakWithSynth(text, lang)
 }
 
-/** English first, then (optionally) the Vietnamese meaning. */
+/** English first, then (on by default) the Vietnamese meaning, a little quieter. */
 export async function speakBilingual(en: string, vi: string | undefined, withVietnamese: boolean) {
   const first = speak(en)
   const myGeneration = generation
   await first
   if (!withVietnamese || !vi || myGeneration !== generation) return
-  await new Promise((r) => setTimeout(r, 120))
+  await new Promise((r) => setTimeout(r, VI_GAP_MS))
   if (myGeneration !== generation) return
   await speak(vi, { lang: 'vi', interrupt: false })
 }
